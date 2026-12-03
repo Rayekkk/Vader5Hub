@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Vader.Protocol/Vader.Protocol.csproj" />
+    <Project Path="src/Vader.Core/Vader.Core.csproj" />
+    <Project Path="src/Vader.Device/Vader.Device.csproj" />
+    <Project Path="src/Vader.Service/Vader.Service.csproj" />
+    <Project Path="src/Vader.Agent/Vader.Agent.csproj" />
+    <Project Path="src/Vader.App/Vader.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vader.Tests/Vader.Tests.csproj" />
+  </Folder>
+</Solution>

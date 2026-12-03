@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vader.Protocol/Vader.Protocol.csproj" />
+    <ProjectReference Include="../Vader.Core/Vader.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MIT. NativeAOT publish of Vader.Service stays at 0 trim/AOT warnings with it. -->
+    <PackageReference Include="Nefarius.Drivers.HidHide" Version="3.5.1" />
+  </ItemGroup>
+</Project>

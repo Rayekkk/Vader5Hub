@@ -1,0 +1,40 @@
+<UserControl x:Class="Vader.App.Views.Shell"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Vader.App.Views">
+  <!-- The window's content: rail on the left, the selected page on the right. DataContext: ShellViewModel. -->
+  <DockPanel Background="{DynamicResource ApplicationBackgroundBrush}">
+    <v:Rail DockPanel.Dock="Left" />
+    <Grid>
+      <v:OverviewPage Visibility="{Binding Page, Converter={StaticResource ShownIf}, ConverterParameter=Overview}" />
+      <!-- Every other page is built the first time it is opened (PageHost). -->
+      <v:PageHost For="Buttons" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:ButtonsPage /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Sticks" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:SticksPage /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Gyro" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:GyroPage /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Vibration" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:VibrationPage /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Lights" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:LightsPage /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Macros" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:MacrosPage /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Test" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:TestPage DataContext="{Binding Test}" /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Profiles" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:ProfilesPage DataContext="{Binding Profiles}" /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+      <v:PageHost For="Settings" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:SettingsPage DataContext="{Binding Hardware}" /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
+    </Grid>
+  </DockPanel>
+</UserControl>

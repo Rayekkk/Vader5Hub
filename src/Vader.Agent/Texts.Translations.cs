@@ -1,0 +1,193 @@
+using Vader.Core.Ipc;
+
+namespace Vader.Agent;
+
+// The tray's words in the UiLanguages beyond Polish and English, matching the window's Languages/*.json.
+internal sealed partial record Texts
+{
+    private static readonly Texts German = new(
+        SteamMode: "Steam-Modus",
+        Profile: "Profil",
+        ProfileFormat: "Profil {0}",
+        Auto: "Auto",
+        Always: "Immer",
+        Never: "Nie",
+        OpenSettings: "Einstellungen öffnen",
+        Exit: "Beenden",
+        ServiceOffline: "Dienst läuft nicht",
+        OtherVersion: "Dienst hat eine andere Version",
+        NoPad: "Controller nicht verbunden",
+        Cable: "Kabel",
+        Dongle: "Empfänger",
+        Battery: "Akku",
+        Charging: "lädt",
+        SteamHasPad: "Steam nutzt den Controller",
+        BatteryLowTitle: "Controller-Akku: {0} %",
+        BatteryLowText: "Schließen Sie das USB-Kabel an, bevor sich der Controller ausschaltet.",
+        Attention: new Dictionary<string, string>
+        {
+            [AttentionCode.SpaceStation] = "Space Station hält den Controller",
+            [AttentionCode.MultiplePads] = "Mehr als ein Controller ist verbunden",
+            [AttentionCode.Relink] = "Controller neu verbinden",
+            [AttentionCode.SteamMissed] = "Steam hat den Controller nicht übernommen",
+            [AttentionCode.OldFirmware] = "Controller-Firmware ist zu alt",
+            [AttentionCode.HidingFailed] = "XInput-Controller konnte nicht ausgeblendet werden",
+            [AttentionCode.HidHideMissing] = "HidHide ist nicht installiert",
+            [AttentionCode.SteamLostPad] = "Controller aus- und einschalten, damit Steam ihn sieht",
+        });
+
+    private static readonly Texts French = new(
+        SteamMode: "Mode Steam",
+        Profile: "Profil",
+        ProfileFormat: "Profil {0}",
+        Auto: "Auto",
+        Always: "Toujours",
+        Never: "Jamais",
+        OpenSettings: "Ouvrir les paramètres",
+        Exit: "Quitter",
+        ServiceOffline: "Le service ne fonctionne pas",
+        OtherVersion: "Le service est dans une autre version",
+        NoPad: "Manette non connectée",
+        Cable: "câble",
+        Dongle: "récepteur",
+        Battery: "batterie",
+        Charging: "en charge",
+        SteamHasPad: "Steam utilise la manette",
+        BatteryLowTitle: "Batterie de la manette : {0} %",
+        BatteryLowText: "Branchez le câble USB avant que la manette s’éteigne.",
+        Attention: new Dictionary<string, string>
+        {
+            [AttentionCode.SpaceStation] = "Space Station occupe la manette",
+            [AttentionCode.MultiplePads] = "Plusieurs manettes sont connectées",
+            [AttentionCode.Relink] = "Reconnectez la manette",
+            [AttentionCode.SteamMissed] = "Steam n’a pas pris la manette",
+            [AttentionCode.OldFirmware] = "Firmware de la manette trop ancien",
+            [AttentionCode.HidingFailed] = "Impossible de masquer la manette XInput",
+            [AttentionCode.HidHideMissing] = "HidHide n’est pas installé",
+            [AttentionCode.SteamLostPad] = "Éteignez et rallumez la manette pour que Steam la voie",
+        });
+
+    private static readonly Texts Spanish = new(
+        SteamMode: "Modo Steam",
+        Profile: "Perfil",
+        ProfileFormat: "Perfil {0}",
+        Auto: "Auto",
+        Always: "Siempre",
+        Never: "Nunca",
+        OpenSettings: "Abrir configuración",
+        Exit: "Salir",
+        ServiceOffline: "El servicio no está en marcha",
+        OtherVersion: "El servicio es de otra versión",
+        NoPad: "Mando no conectado",
+        Cable: "cable",
+        Dongle: "receptor",
+        Battery: "batería",
+        Charging: "cargando",
+        SteamHasPad: "Steam tiene el mando",
+        BatteryLowTitle: "Batería del mando: {0} %",
+        BatteryLowText: "Conecta el cable USB antes de que el mando se apague.",
+        Attention: new Dictionary<string, string>
+        {
+            [AttentionCode.SpaceStation] = "Space Station retiene el mando",
+            [AttentionCode.MultiplePads] = "Hay más de un mando conectado",
+            [AttentionCode.Relink] = "Vuelve a conectar el mando",
+            [AttentionCode.SteamMissed] = "Steam no ha tomado el mando",
+            [AttentionCode.OldFirmware] = "El firmware del mando es demasiado antiguo",
+            [AttentionCode.HidingFailed] = "No se ha podido ocultar el mando XInput",
+            [AttentionCode.HidHideMissing] = "HidHide no está instalado",
+            [AttentionCode.SteamLostPad] = "Apaga y enciende el mando para que Steam lo vea",
+        });
+
+    private static readonly Texts Portuguese = new(
+        SteamMode: "Modo Steam",
+        Profile: "Perfil",
+        ProfileFormat: "Perfil {0}",
+        Auto: "Auto",
+        Always: "Sempre",
+        Never: "Nunca",
+        OpenSettings: "Abrir configurações",
+        Exit: "Sair",
+        ServiceOffline: "O serviço não está em execução",
+        OtherVersion: "O serviço é de outra versão",
+        NoPad: "Controle não conectado",
+        Cable: "cabo",
+        Dongle: "receptor",
+        Battery: "bateria",
+        Charging: "carregando",
+        SteamHasPad: "O Steam está com o controle",
+        BatteryLowTitle: "Bateria do controle: {0}%",
+        BatteryLowText: "Conecte o cabo USB antes que o controle desligue.",
+        Attention: new Dictionary<string, string>
+        {
+            [AttentionCode.SpaceStation] = "O Space Station está prendendo o controle",
+            [AttentionCode.MultiplePads] = "Há mais de um controle conectado",
+            [AttentionCode.Relink] = "Reconecte o controle",
+            [AttentionCode.SteamMissed] = "O Steam não assumiu o controle",
+            [AttentionCode.OldFirmware] = "O firmware do controle é antigo demais",
+            [AttentionCode.HidingFailed] = "Não foi possível ocultar o controle XInput",
+            [AttentionCode.HidHideMissing] = "O HidHide não está instalado",
+            [AttentionCode.SteamLostPad] = "Desligue e ligue o controle para o Steam vê-lo",
+        });
+
+    private static readonly Texts Italian = new(
+        SteamMode: "Modalità Steam",
+        Profile: "Profilo",
+        ProfileFormat: "Profilo {0}",
+        Auto: "Auto",
+        Always: "Sempre",
+        Never: "Mai",
+        OpenSettings: "Apri impostazioni",
+        Exit: "Esci",
+        ServiceOffline: "Il servizio non è in esecuzione",
+        OtherVersion: "Il servizio è di un'altra versione",
+        NoPad: "Controller non connesso",
+        Cable: "cavo",
+        Dongle: "ricevitore",
+        Battery: "batteria",
+        Charging: "in carica",
+        SteamHasPad: "Steam ha il controller",
+        BatteryLowTitle: "Batteria del controller: {0}%",
+        BatteryLowText: "Collega il cavo USB prima che il controller si spenga.",
+        Attention: new Dictionary<string, string>
+        {
+            [AttentionCode.SpaceStation] = "Space Station occupa il controller",
+            [AttentionCode.MultiplePads] = "È connesso più di un controller",
+            [AttentionCode.Relink] = "Riconnetti il controller",
+            [AttentionCode.SteamMissed] = "Steam non ha preso il controller",
+            [AttentionCode.OldFirmware] = "Firmware del controller troppo vecchio",
+            [AttentionCode.HidingFailed] = "Impossibile nascondere il controller XInput",
+            [AttentionCode.HidHideMissing] = "HidHide non è installato",
+            [AttentionCode.SteamLostPad] = "Spegni e riaccendi il controller perché Steam lo veda",
+        });
+
+    private static readonly Texts Russian = new(
+        SteamMode: "Режим Steam",
+        Profile: "Профиль",
+        ProfileFormat: "Профиль {0}",
+        Auto: "Авто",
+        Always: "Всегда",
+        Never: "Никогда",
+        OpenSettings: "Открыть настройки",
+        Exit: "Выход",
+        ServiceOffline: "Служба не работает",
+        OtherVersion: "Служба другой версии",
+        NoPad: "Геймпад не подключен",
+        Cable: "кабель",
+        Dongle: "приемник",
+        Battery: "батарея",
+        Charging: "заряжается",
+        SteamHasPad: "Геймпадом управляет Steam",
+        BatteryLowTitle: "Батарея геймпада: {0} %",
+        BatteryLowText: "Подключите USB-кабель, пока геймпад не выключился.",
+        Attention: new Dictionary<string, string>
+        {
+            [AttentionCode.SpaceStation] = "Space Station удерживает геймпад",
+            [AttentionCode.MultiplePads] = "Подключено несколько геймпадов",
+            [AttentionCode.Relink] = "Переподключите геймпад",
+            [AttentionCode.SteamMissed] = "Steam не подхватил геймпад",
+            [AttentionCode.OldFirmware] = "Прошивка геймпада слишком старая",
+            [AttentionCode.HidingFailed] = "Не удалось скрыть геймпад XInput",
+            [AttentionCode.HidHideMissing] = "HidHide не установлен",
+            [AttentionCode.SteamLostPad] = "Выключите и включите геймпад, чтобы Steam его увидел",
+        });
+}

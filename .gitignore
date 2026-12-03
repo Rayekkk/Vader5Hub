@@ -1,0 +1,23 @@
+# Build output
+**/bin/
+**/obj/
+artifacts/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Local inputs of Build.Vader.ps1 (the .NET Desktop Runtime installer)
+vendor/dotnet/
+
+# Logs and captures
+*.log
+*.dmp
+*.pcap
+*.pcapng
+
+# OS
+Thumbs.db
+.DS_Store

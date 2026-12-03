@@ -1,0 +1,171 @@
+<UserControl x:Class="Vader.App.Views.PadKeysGraphic"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Vader.App.Views"
+             x:Name="Root">
+  <!-- The front view with every key that cannot be seen or told apart from the front drawn beside it as a key of its
+       own: shoulders above, Turbo/FN and the back paddles in the gap between the grips. For the controller test page.
+       The space is 600 x 466; the front view keeps its own 600 x 400 space, moved down by 66. -->
+  <UserControl.Resources>
+    <!-- Symmetric keys are drawn once for the left side and mirrored. -->
+    <ScaleTransform x:Key="Mirror" ScaleX="-1" CenterX="300" />
+
+    <PathGeometry x:Key="TriggerKey"
+                  Figures="M 62 56 L 62 34 C 62 14, 76 4, 90 4 C 104 4, 118 14, 118 34 L 118 56 Z" />
+    <PathGeometry x:Key="BumperKey"
+                  Figures="M 140 22 L 214 22 Q 222 22, 222 30 L 222 48 Q 222 56, 214 56 L 150 56
+                           C 134 56, 126 46, 126 36 C 126 28, 132 22, 140 22 Z" />
+    <!-- Paddles point outwards, the way the levers lie along the grips. -->
+    <PathGeometry x:Key="UpperPaddleKey"
+                  Figures="M 232 310 L 284 310 Q 292 310, 292 318 L 292 338 Q 292 346, 284 346 L 232 346
+                           Q 226 346, 222 341 L 213 331 Q 210 328, 213 325 L 222 315 Q 226 310, 232 310 Z" />
+    <PathGeometry x:Key="LowerPaddleKey"
+                  Figures="M 220 352 L 284 352 Q 292 352, 292 360 L 292 380 Q 292 388, 284 388 L 220 388
+                           Q 214 388, 210 383 L 201 373 Q 198 370, 201 367 L 210 357 Q 214 352, 220 352 Z" />
+
+    <LinearGradientBrush x:Key="Key" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#3C4048" Offset="0" />
+      <GradientStop Color="#282B31" Offset="1" />
+    </LinearGradientBrush>
+    <Style TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#C9CED6" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Width" Value="40" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="PadKey" TargetType="Shape">
+      <Setter Property="Fill" Value="{StaticResource Key}" />
+      <Setter Property="Stroke" Value="#767D8A" />
+      <Setter Property="StrokeThickness" Value="1.2" />
+      <Setter Property="StrokeLineJoin" Value="Round" />
+    </Style>
+    <Style x:Key="SmallKey" TargetType="Rectangle" BasedOn="{StaticResource PadKey}">
+      <Setter Property="Width" Value="50" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="RadiusX" Value="8" />
+      <Setter Property="RadiusY" Value="8" />
+    </Style>
+    <!-- A held key: the key's own shape in the accent colour over the drawing; hidden while the key is up. -->
+    <local:HeldKey x:Key="Held" />
+    <Style x:Key="Lit" TargetType="Shape">
+      <Setter Property="Fill" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+      <Setter Property="Stroke" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineJoin" Value="Round" />
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="PillKey" TargetType="Rectangle" BasedOn="{StaticResource PadKey}">
+      <Setter Property="Width" Value="53" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="RadiusX" Value="11" />
+      <Setter Property="RadiusY" Value="11" />
+    </Style>
+  </UserControl.Resources>
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="600" Height="466">
+      <!-- Shoulders, outside in: trigger, bumper, the extra key beside the bumper. -->
+      <Path x:Name="LT" Style="{StaticResource PadKey}" Data="{StaticResource TriggerKey}" />
+      <TextBlock Canvas.Left="70" Canvas.Top="24.5" Text="LT" />
+      <Path x:Name="LB" Style="{StaticResource PadKey}" Data="{StaticResource BumperKey}" />
+      <TextBlock Canvas.Left="154" Canvas.Top="29.5" Text="LB" />
+      <Rectangle x:Name="LM" Canvas.Left="230" Canvas.Top="26" Style="{StaticResource SmallKey}" />
+      <TextBlock Canvas.Left="235" Canvas.Top="31.5" Text="LM" />
+      <Rectangle x:Name="RM" Canvas.Left="320" Canvas.Top="26" Style="{StaticResource SmallKey}" />
+      <TextBlock Canvas.Left="325" Canvas.Top="31.5" Text="RM" />
+      <Path x:Name="RB" Style="{StaticResource PadKey}" Data="{StaticResource BumperKey}" RenderTransform="{StaticResource Mirror}" />
+      <TextBlock Canvas.Left="406" Canvas.Top="29.5" Text="RB" />
+      <Path x:Name="RT" Style="{StaticResource PadKey}" Data="{StaticResource TriggerKey}" RenderTransform="{StaticResource Mirror}" />
+      <TextBlock Canvas.Left="490" Canvas.Top="24.5" Text="RT" />
+
+      <local:PadGraphic Canvas.Top="66" Width="600" Height="400" />
+
+      <!-- In the front view's coordinates: Turbo and FN under their tabs on the bridge, then the paddles. -->
+      <Canvas Canvas.Top="66">
+        <Rectangle x:Name="Turbo" Canvas.Left="244" Canvas.Top="281" Style="{StaticResource PillKey}" />
+        <TextBlock Canvas.Left="250.5" Canvas.Top="283.5" Text="Turbo" FontSize="12" />
+        <Rectangle x:Name="FN" Canvas.Left="303" Canvas.Top="281" Style="{StaticResource PillKey}" />
+        <TextBlock Canvas.Left="309.5" Canvas.Top="283.5" Text="FN" FontSize="12" />
+
+        <Path x:Name="M2" Style="{StaticResource PadKey}" Data="{StaticResource UpperPaddleKey}" />
+        <TextBlock Canvas.Left="236" Canvas.Top="318.5" Text="M2" />
+        <Path x:Name="M1" Style="{StaticResource PadKey}" Data="{StaticResource UpperPaddleKey}" RenderTransform="{StaticResource Mirror}" />
+        <TextBlock Canvas.Left="324" Canvas.Top="318.5" Text="M1" />
+        <Path x:Name="M4" Style="{StaticResource PadKey}" Data="{StaticResource LowerPaddleKey}" />
+        <TextBlock Canvas.Left="230" Canvas.Top="360.5" Text="M4" />
+        <Path x:Name="M3" Style="{StaticResource PadKey}" Data="{StaticResource LowerPaddleKey}" RenderTransform="{StaticResource Mirror}" />
+        <TextBlock Canvas.Left="330" Canvas.Top="360.5" Text="M3" />
+      </Canvas>
+
+      <!-- Held keys, over everything: shoulders in this space, the rest in the front view's (moved down by 66). -->
+      <Path Style="{StaticResource Lit}" Data="{StaticResource TriggerKey}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=LT}" />
+      <Path Style="{StaticResource Lit}" Data="{StaticResource BumperKey}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=LB}" />
+      <Rectangle Style="{StaticResource Lit}" Canvas.Left="230" Canvas.Top="26" Width="50" Height="30" RadiusX="8" RadiusY="8"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=LM}" />
+      <Rectangle Style="{StaticResource Lit}" Canvas.Left="320" Canvas.Top="26" Width="50" Height="30" RadiusX="8" RadiusY="8"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=RM}" />
+      <Path Style="{StaticResource Lit}" Data="{StaticResource BumperKey}" RenderTransform="{StaticResource Mirror}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=RB}" />
+      <Path Style="{StaticResource Lit}" Data="{StaticResource TriggerKey}" RenderTransform="{StaticResource Mirror}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=RT}" />
+      <Canvas Canvas.Top="66">
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="423" Canvas.Top="42" Width="34" Height="34"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Y}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="387" Canvas.Top="74" Width="34" Height="34"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=X}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="461" Canvas.Top="76" Width="34" Height="34"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=B}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="423" Canvas.Top="108" Width="34" Height="34"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=A}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="484" Canvas.Top="139" Width="34" Height="34"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Z}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="450" Canvas.Top="165" Width="34" Height="34"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=C}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="128" Canvas.Top="66" Width="56" Height="56"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=L3}" />
+        <Ellipse Style="{StaticResource Lit}" Canvas.Left="344" Canvas.Top="146" Width="56" Height="56"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=R3}" />
+        <Path Style="{StaticResource Lit}" Data="M 211 152 L 211 131 Q 225 127, 239 131 L 239 152 Z"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Up}" />
+        <Path Style="{StaticResource Lit}" Data="M 211 180 L 239 180 L 239 201 Q 225 205, 211 201 Z"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Down}" />
+        <Path Style="{StaticResource Lit}" Data="M 211 152 L 190 152 Q 186 166, 190 180 L 211 180 Z"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Left}" />
+        <Path Style="{StaticResource Lit}" Data="M 239 152 L 260 152 Q 264 166, 260 180 L 239 180 Z"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Right}" />
+        <Rectangle Style="{StaticResource Lit}" Canvas.Left="235" Canvas.Top="72.5" Width="38" Height="15" RadiusX="7.5" RadiusY="7.5"
+                   RenderTransformOrigin="0.5,0.5"
+                   Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Select}">
+          <Rectangle.RenderTransform>
+            <RotateTransform Angle="40.8" />
+          </Rectangle.RenderTransform>
+        </Rectangle>
+        <Rectangle Style="{StaticResource Lit}" Canvas.Left="327" Canvas.Top="72.5" Width="38" Height="15" RadiusX="7.5" RadiusY="7.5"
+                   RenderTransformOrigin="0.5,0.5"
+                   Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Start}">
+          <Rectangle.RenderTransform>
+            <RotateTransform Angle="-40.8" />
+          </Rectangle.RenderTransform>
+        </Rectangle>
+        <Path Style="{StaticResource Lit}" Data="M 277 28 L 290 28 L 300 50 L 310 28 L 323 28 L 304 64 Q 300 68, 296 64 Z"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Home}" />
+        <Rectangle Style="{StaticResource Lit}" Canvas.Left="244" Canvas.Top="281" Width="53" Height="22" RadiusX="11" RadiusY="11"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=Turbo}" />
+        <Rectangle Style="{StaticResource Lit}" Canvas.Left="303" Canvas.Top="281" Width="53" Height="22" RadiusX="11" RadiusY="11"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=FN}" />
+        <Path Style="{StaticResource Lit}" Data="{StaticResource UpperPaddleKey}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=M2}" />
+        <Path Style="{StaticResource Lit}" Data="{StaticResource UpperPaddleKey}" RenderTransform="{StaticResource Mirror}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=M1}" />
+        <Path Style="{StaticResource Lit}" Data="{StaticResource LowerPaddleKey}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=M4}" />
+        <Path Style="{StaticResource Lit}" Data="{StaticResource LowerPaddleKey}" RenderTransform="{StaticResource Mirror}"
+             Visibility="{Binding Held, ElementName=Root, Converter={StaticResource Held}, ConverterParameter=M3}" />
+      </Canvas>
+    </Canvas>
+  </Viewbox>
+</UserControl>

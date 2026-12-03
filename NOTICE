@@ -1,0 +1,26 @@
+Vader5 Hub
+Copyright (c) 2026 Rayekkk
+
+Vader5 Hub's own code is licensed under the MIT License, see LICENSE. The components below keep their own licenses;
+the license texts are in vendor/licenses/ in this repository and in licenses/ in the installed program.
+
+Bundled with the installer
+- HidHide driver 1.5.230 (Nefarius Software Solutions), MIT. The official signed x64 installer from
+  https://github.com/nefarius/HidHide/releases/tag/v1.5.230.0, SHA-256
+  f4bbbcb82e6258641b887c74bc81c4c5f66e4aa811808dfc304347687b7605f6, checked before it runs.
+- .NET 10 Windows Desktop Runtime (Microsoft), MIT. Installed only when missing.
+
+NuGet packages
+- Nefarius.Drivers.HidHide 3.5.1, MIT, with Nefarius.Utilities.DeviceManagement and NJsonSchema.Annotations, MIT.
+- CommunityToolkit.Mvvm 8.4.2, MIT.
+- System.ServiceProcess.ServiceController 10.0.0, MIT.
+- xunit and Microsoft.NET.Test.Sdk (tests only), Apache-2.0 and MIT.
+
+Build tool
+- Inno Setup 6, Inno Setup License.
+
+No Flydigi software or code is included. What Vader5 Hub knows about the controller's protocol was learned for
+interoperability from the controller itself, from Flydigi Space Station's behaviour and from public research
+(tux-invader, Vader5-Control, padctl); no code from those projects is used.
+
+This project is not affiliated with or endorsed by Flydigi or Valve.

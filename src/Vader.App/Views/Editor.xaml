@@ -1,0 +1,113 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:v="clr-namespace:Vader.App.Views">
+  <!-- Shared by the pages that edit the active profile. Their DataContext is the ShellViewModel. -->
+  <v:RgbBrush x:Key="RgbBrush" />
+  <v:StripBrush x:Key="StripBrush" />
+  <v:NotValue x:Key="Not" />
+
+  <Style x:Key="Chip" TargetType="Border">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Margin" Value="0,0,12,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+    <Setter Property="TextElement.FontSize" Value="11" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+  </Style>
+  <Style x:Key="Choice" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+    <Setter Property="Width" Value="150" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Value" TargetType="TextBlock">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- The Lights page and its parts: colour swatches (ringed when selected), frame numbers, a row of items. -->
+  <Style x:Key="Swatch" TargetType="Button">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Ellipse x:Name="Ring" Stroke="{DynamicResource AccentFillColorDefaultBrush}" StrokeThickness="2" Visibility="Hidden" />
+            <Ellipse Margin="3" Fill="{TemplateBinding Background}" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding Selected}" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="FrameNumber" TargetType="Button">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <TextBlock x:Name="Number" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+          <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding Selected}" Value="True">
+              <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+              <Setter TargetName="Number" Property="FontWeight" Value="Bold" />
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ItemsPanelTemplate x:Key="Row">
+    <StackPanel Orientation="Horizontal" />
+  </ItemsPanelTemplate>
+
+  <!-- Title (the ContentControl's Tag), the active profile, the answer to the last change and the slot switcher. -->
+  <DataTemplate x:Key="EditorHead">
+    <v:RowPanel Margin="0,0,0,16">
+      <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroup}" VerticalAlignment="Top"
+              IsEnabled="{Binding PadConnected}">
+        <ItemsControl ItemsSource="{Binding Slots}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <RadioButton Style="{StaticResource Segment}" Content="{Binding Label}" IsChecked="{Binding IsActive}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+      <StackPanel>
+        <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentControl}}" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock Text="{Binding Editors.Heading}" Style="{StaticResource Secondary}" FontSize="14" />
+        <TextBlock Text="{Binding Editors.Message}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,4,0,0"
+                   Visibility="{Binding Editors.Message, Converter={StaticResource Shown}}" />
+      </StackPanel>
+    </v:RowPanel>
+  </DataTemplate>
+
+  <!-- While Steam drives the pad, these settings change nothing it sees. -->
+  <DataTemplate x:Key="SteamLock">
+    <Border Style="{StaticResource Card}" Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}" Padding="16,12" Margin="0,0,0,4"
+            Visibility="{Binding Editors.SteamOwnsPad, Converter={StaticResource Shown}}">
+      <v:RowPanel>
+        <Button DockPanel.Dock="Right" Content="{Binding Texts.PlayOutsideSteam}" Command="{Binding PlayOutsideSteamCommand}" VerticalAlignment="Center" />
+        <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{DynamicResource SystemFillColorAttentionBrush}" Margin="0,0,12,0" />
+        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Text="{Binding Editors.Texts.SteamLock}" />
+      </v:RowPanel>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>
