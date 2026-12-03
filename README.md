@@ -11,7 +11,7 @@
 **Everything your Vader 5 Pro can do, in one native Windows app.**
 Buttons, sticks, gyro, lights and macros stored in the pad, Steam Input when Steam runs and an Xbox pad for every other game, without switching anything by hand.
 
-[Features](#features) · [Screenshots](#screenshots) · [Requirements](#requirements) · [Installation](#installation) · [Quick start](#quick-start) · [Troubleshooting](#troubleshooting) · [How it works](#how-it-works)
+[Features](#features) · [Screenshots](#screenshots) · [Requirements](#requirements) · [Installation](#installation) · [Quick start](#quick-start) · [Troubleshooting](#troubleshooting) · [How it works](#how-it-works) · [AI disclaimer](#ai-disclaimer)
 
 </div>
 
@@ -203,7 +203,6 @@ renders every page off-screen in light and dark with a sample pad, for reviewing
 - [HidHide](https://github.com/nefarius/HidHide) by Nefarius Software Solutions - hides the Xbox pad from Steam
 - [tux-invader](https://github.com/TJLawInOrbit/tux-invader), [Vader5-Control](https://github.com/AltMugen/Vader5-Control)
   and [padctl](https://github.com/BANANASJIM/padctl) - public research into the pad's protocol; no code from them is used
-- **link007113** - G7 Bridge, the project this one started from
 
 Component licenses are listed in [NOTICE](NOTICE).
 
@@ -213,3 +212,35 @@ Component licenses are listed in [NOTICE](NOTICE).
 
 MIT - see [LICENSE](LICENSE). Not affiliated with or endorsed by Flydigi or Valve. Flydigi, Vader and Space Station
 are trademarks of their owners.
+
+---
+
+## AI disclaimer
+
+This project was built with substantial help from an AI coding assistant. Most of the code,
+tests and documentation were written by an AI agent (Anthropic's Claude Code) working under my
+direction: I set the goal and the requirements (never send the pad a firmware or factory command;
+nothing written to the pad during development without my OK; every rule about the hardware backed
+by a log, a capture or a source; a status that says plainly what is going on), made the design and
+safety decisions, reviewed the results and chose what was released.
+
+The AI was used to:
+
+- work out the controller's protocol from recorded traffic, Space Station's behaviour and public
+  research, taking facts only and no code;
+- write the service, the tray agent, the settings window and the installer;
+- build the automated test suite (364 tests, with the pad's traffic replayed from recorded frames)
+  and render every page in light and dark to review the interface;
+- audit the code for bugs, security issues and wasted work, and translate the app into seven
+  languages besides English.
+
+Nothing here is untested AI output. I tested the program on my own Vader 5 Pro (firmware 7.1.5.4,
+receiver 0.4.6.7) on Windows 11: Steam mode in Auto, Always and Never with Steam starting and
+closing, the receiver unplugged and back, a switch to the cable, the pad switched off for a while,
+live edits in every profile, macros, a factory reset per profile and an upgrade from the previous
+version. Features were held back until they behaved correctly on the real pad. What has not been
+checked on hardware yet: Bluetooth, the 5.0 firmware line and the low-battery notification. The
+translations have not been reviewed by native speakers.
+
+Even so, Vader5 Hub writes to your controller's memory and installs a driver. It is provided as
+is, without warranty (see [License](#license)); use it at your own risk.
