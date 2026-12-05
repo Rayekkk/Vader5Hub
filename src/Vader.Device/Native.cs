@@ -66,6 +66,17 @@ internal static partial class Native
     [LibraryImport("hid.dll")]
     public static partial int HidP_GetCaps(IntPtr data, out HidpCaps caps);
 
+    // HIDP_VALUE_CAPS and HIDP_BUTTON_CAPS are both 72 bytes; the report ID is the byte at offset 2.
+    public const int HidpCapsEntryBytes = 72;
+    public const int HidpReportIdOffset = 2;
+    public const int HidpOutput = 1;
+
+    [LibraryImport("hid.dll")]
+    public static partial int HidP_GetValueCaps(int reportType, [Out] byte[] caps, ref ushort length, IntPtr data);
+
+    [LibraryImport("hid.dll")]
+    public static partial int HidP_GetButtonCaps(int reportType, [Out] byte[] caps, ref ushort length, IntPtr data);
+
     [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
     public static partial SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
 

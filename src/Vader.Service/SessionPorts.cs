@@ -5,7 +5,9 @@ namespace Vader.Service;
 
 // The I/O the session runner drives, kept small so its glue is tested with fakes. Real ones: DevicePorts.cs and
 // HidingControl.cs. Clock is monotonic milliseconds (Environment.TickCount64).
-internal sealed record SessionPorts(IPadScan Pads, IProcessScan Processes, IPadOpener Opener, IHiding Hiding, Func<long> Clock);
+// Dock finds the charging dock; null runs the service without one.
+internal sealed record SessionPorts(IPadScan Pads, IProcessScan Processes, IPadOpener Opener, IHiding Hiding, Func<long> Clock,
+    IDockFinder? Dock = null);
 
 // Present pad roots and, when exactly one is present, its XInput instances (MI_00 and its IG_ child).
 internal sealed record PadScan(IReadOnlyList<string> Roots, IReadOnlyList<string> XInput);

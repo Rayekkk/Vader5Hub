@@ -22,14 +22,20 @@ internal sealed class SessionRunner : IBridgeControl, IDisposable
     private readonly SettingsStore store;
     private readonly ILog log;
     private readonly ISpaceStation spaceStation;
+    private readonly DockRunner? dock;
     private readonly SemaphoreSlim wake = new(0, 1);
     private readonly CancellationTokenSource stop = new();
     private readonly Lock gate = new();
     private BridgeStatus status;
     private Task? loop;
 
-    public SessionRunner(SessionDriver driver, PadRequests pad, SettingsStore store, ILog log, ISpaceStation? spaceStation = null)
+    public SessionRunner(SessionDriver driver, PadRequests pad, SettingsStore store, ILog log, ISpaceStation? spaceStation = null, DockRunner? dock = null)
     {
+        this.dock = dock;
+        if (dock is not null)
+        {
+            dock.Changed += PublishDock;
+        }
         this.spaceStation = spaceStation ?? new NoSpaceStation();
         this.driver = driver;
         this.pad = pad;
@@ -114,6 +120,10 @@ internal sealed class SessionRunner : IBridgeControl, IDisposable
     // Served by the loop between steps; the reply comes when the pad answered (or did not).
     public Task<PadReply> PadRequestAsync(Request request, CancellationToken cancel)
     {
+        if (request.Kind is RequestKind.ReadDock or RequestKind.SetDockOption or RequestKind.UploadDock)
+        {
+            return dock?.RequestAsync(request, cancel) ?? Task.FromResult(new PadReply(ResultKind.NoDock));
+        }
         Task<PadReply> reply = pad.EnqueueAsync(request, cancel);
         Wake();
         return reply;
@@ -215,7 +225,22 @@ internal sealed class SessionRunner : IBridgeControl, IDisposable
     {
         lock (gate)
         {
-            next = next with { SteamMode = status.SteamMode, ActiveSlot = pad.ActiveSlot, SpaceStation = spaceStation.Start() };
+            next = next with { SteamMode = status.SteamMode, ActiveSlot = pad.ActiveSlot, SpaceStation = spaceStation.Start(), Dock = dock?.State };
+            if (next == status)
+            {
+                return;
+            }
+            status = next;
+        }
+        StatusChanged?.Invoke(next);
+    }
+
+    private void PublishDock()
+    {
+        BridgeStatus next;
+        lock (gate)
+        {
+            next = status with { Dock = dock?.State };
             if (next == status)
             {
                 return;

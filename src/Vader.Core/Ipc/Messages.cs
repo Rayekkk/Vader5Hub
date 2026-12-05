@@ -21,6 +21,11 @@ public enum RequestKind
     SetSpaceStation,
     // The tray's Exit: the whole program ends, the service with it.
     Shutdown,
+    // The charging dock: read its settings again, set one option (DockOption, Value 0 or 1), store an animation (Data,
+    // as DockBlob). Served one at a time beside the pad session.
+    ReadDock,
+    SetDockOption,
+    UploadDock,
 }
 
 // Every reply says how the request went. UnsupportedVersion and BadRequest are about the channel.
@@ -43,6 +48,8 @@ public enum ResultKind
     BackupFailed,
     // Windows refused the change (e.g. a service that would not stop).
     Failed,
+    // No charging dock is connected, or Space Station has it.
+    NoDock,
 }
 
 // How Windows starts Space Station's service ("Flydigi Space Station Service"); Missing when it is not installed.
@@ -89,7 +96,8 @@ public sealed record Request(
     byte[]? Data = null,
     string? Stamp = null,
     HardwareSetting? Setting = null,
-    int? Value = null);
+    int? Value = null,
+    Vader.Protocol.Dock.DockOption? DockOption = null);
 
 // Service to client: a response (Id of the request) or a pushed status (Id 0). Status is null only when the
 // request could not be read; Data answers a pad request.
@@ -130,7 +138,8 @@ public sealed record BridgeStatus(
     int ProtocolVersion,
     int? ActiveSlot = null,
     SpaceStationStart SpaceStation = SpaceStationStart.Missing,
-    int? DeviceId = null)
+    int? DeviceId = null,
+    DockState? Dock = null)
 {
     public static BridgeStatus NoPad(SteamMode mode)
     {

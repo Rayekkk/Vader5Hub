@@ -26,4 +26,5 @@ public enum ShellPage
     Test,
     Profiles,
     Settings,
+    Dock,
 }

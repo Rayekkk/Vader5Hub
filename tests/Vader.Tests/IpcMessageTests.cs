@@ -64,25 +64,25 @@ public class IpcMessageTests
         Assert.Equal(7, decoded.Id);
         Assert.Equal(ResultKind.UnsupportedVersion, decoded.Failure);
 
-        ServerMessage? fromNewer = MessageCodec.DecodeServerMessage("""{"version":3,"id":3,"kind":"Hologram"}"""u8.ToArray());
+        ServerMessage? fromNewer = MessageCodec.DecodeServerMessage("""{"version":4,"id":3,"kind":"Hologram"}"""u8.ToArray());
         Assert.NotNull(fromNewer);
         Assert.Equal(ResultKind.UnsupportedVersion, fromNewer.Result);
-        Assert.Equal(3, fromNewer.Version);
+        Assert.Equal(4, fromNewer.Version);
         Assert.Equal(3, fromNewer.Id);
         Assert.Null(fromNewer.Status);
     }
 
     [Theory]
     [InlineData("not json")]
-    [InlineData("""{"version":2,"id":5,"kind":"Teleport"}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"SetSteamMode"}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"SetSteamMode","mode":7}""")]
-    [InlineData("""{"version":2,"id":5,"kind":99}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"ReadBlock","slot":4,"block":"Profile"}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"ReadBlock","slot":0,"block":7}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"WriteBlock","slot":0,"block":"Lights","data":"AAAA"}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"ChangeHardware","setting":"Sleep"}""")]
-    [InlineData("""{"version":2,"id":5,"kind":"RestoreBackup","slot":0,"block":"Profile","stamp":"..\x"}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"Teleport"}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"SetSteamMode"}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"SetSteamMode","mode":7}""")]
+    [InlineData("""{"version":3,"id":5,"kind":99}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"ReadBlock","slot":4,"block":"Profile"}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"ReadBlock","slot":0,"block":7}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"WriteBlock","slot":0,"block":"Lights","data":"AAAA"}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"ChangeHardware","setting":"Sleep"}""")]
+    [InlineData("""{"version":3,"id":5,"kind":"RestoreBackup","slot":0,"block":"Profile","stamp":"..\x"}""")]
     public void A_malformed_request_is_refused(string json)
     {
         DecodedRequest decoded = MessageCodec.DecodeRequest(Encoding.UTF8.GetBytes(json));

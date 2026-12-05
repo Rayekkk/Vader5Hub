@@ -54,6 +54,9 @@
       <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D9;" Content="{Binding Texts.NavTest}" GroupName="Nav"
                    IsChecked="{Binding Page, Converter={StaticResource Is}, ConverterParameter=Test}" />
       <Separator Margin="8,8" />
+      <RadioButton Style="{StaticResource NavItem}" Tag="&#xE945;" Content="{Binding Dock.Texts.Title}" GroupName="Nav"
+                   IsChecked="{Binding Page, Converter={StaticResource Is}, ConverterParameter=Dock}"
+                   Visibility="{Binding DockConnected, Converter={StaticResource Shown}}" />
       <RadioButton Style="{StaticResource NavItem}" Tag="&#xE8F1;" Content="{Binding Texts.NavProfiles}" GroupName="Nav"
                    IsChecked="{Binding Page, Converter={StaticResource Is}, ConverterParameter=Profiles}" />
       <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" Content="{Binding Texts.NavSettings}" GroupName="Nav"

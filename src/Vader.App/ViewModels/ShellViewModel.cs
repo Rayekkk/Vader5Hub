@@ -67,7 +67,8 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public ShellViewModel(IBridgeConnection connection, UiTexts texts, SynchronizationContext? context,
         Action<string>? openFolder = null, Func<DateTime>? now = null, IRumble? rumble = null, ITicker? ticker = null, IPcStore? pcStore = null,
-        IGameSource? gameSource = null, IProfileFiles? profileFiles = null, SupportServices? support = null, LightServices? lights = null)
+        IGameSource? gameSource = null, IProfileFiles? profileFiles = null, SupportServices? support = null, LightServices? lights = null,
+        DockServices? dock = null)
     {
         this.connection = connection;
         ui = new UiThread(context);
@@ -84,6 +85,7 @@ public sealed partial class ShellViewModel : ObservableObject
         Test = new TestViewModel(connection, texts, ui);
         Editors.MacroWanted += OpenMacro;
         Games = new GamesViewModel(Editors.Pc, gameSource ?? new NoGames(), Slots, texts.Profiles.Games);
+        Dock = new DockViewModel(connection, texts.Dock, dock ?? DockServices.None);
         Status = StatusView.From(connection.State, texts);
         Apply(connection.State);
         connection.StateChanged += OnStateChanged;
@@ -102,6 +104,12 @@ public sealed partial class ShellViewModel : ObservableObject
     public Editors Editors { get; }
 
     public GamesViewModel Games { get; }
+
+    public DockViewModel Dock { get; }
+
+    // A Charging Dock 2 Pro is connected; the rail shows its page only then.
+    [ObservableProperty]
+    public partial bool DockConnected { get; set; }
 
     // Set by the user through the Steam mode list; the service's status sets it through Apply.
     public int SteamModeIndex
@@ -156,6 +164,7 @@ public sealed partial class ShellViewModel : ObservableObject
         {
             Editors.GyroMouse.Stop();
         }
+        Dock.Showing(newValue == ShellPage.Dock);
         _ = newValue switch
         {
             ShellPage.Test => Test.WatchAsync(true),
@@ -201,6 +210,12 @@ public sealed partial class ShellViewModel : ObservableObject
         Profiles.OnState(state);
         Hardware.OnState(state);
         Test.OnState(state);
+        DockConnected = s?.Dock is not null;
+        Dock.OnState(s?.Dock);
+        if (!DockConnected && Page == ShellPage.Dock)
+        {
+            Page = ShellPage.Overview;
+        }
         if (!PadConnected)
         {
             titlesRead = false;

@@ -21,6 +21,7 @@ internal sealed class MainWindow : Window
     private readonly IPcStore pcStore;
     private ConnectionView view;
     private DispatcherTicker ticker;
+    private DispatcherTicker dockTicker;
 
     // pcStore: the user's pc.json unless a measurement passes one that stays in memory.
     internal MainWindow(IBridgeConnection connection, IPcStore? pcStore = null)
@@ -38,18 +39,20 @@ internal sealed class MainWindow : Window
 
     internal ShellViewModel Model { get; private set; }
 
-    [MemberNotNull(nameof(view), nameof(ticker))]
+    [MemberNotNull(nameof(view), nameof(ticker), nameof(dockTicker))]
     private ShellViewModel Build(ShellPage page)
     {
         view = new ConnectionView(connection);
         ticker = new DispatcherTicker();
+        dockTicker = new DispatcherTicker();
         // The window is built before Application.Run installs a SynchronizationContext; without this one the service's
         // updates would run on the pipe thread, where touching a control throws.
         var model = new ShellViewModel(view, UiTexts.For(Vader.Device.LanguageFile.Read(), CultureInfo.CurrentUICulture), new DispatcherSynchronizationContext(Dispatcher), OpenFolder,
             rumble: new XInputTest(), ticker: ticker, pcStore: pcStore,
             gameSource: new GameSource("*.exe|*.exe"), profileFiles: new ProfileFiles(),
             support: new SupportServices(new FirmwareServer(), new SpaceStationApp(), new DiagnosticsFile(), new AppUpdates(), new WindowLanguage(ApplyLanguage)),
-            lights: new LightServices(new Vader.Device.LightPresetsFile(), new WindowsColorPicker()))
+            lights: new LightServices(new Vader.Device.LightPresetsFile(), new WindowsColorPicker()),
+            dock: new DockServices(new WindowsColorPicker(), DockServices.AskForPicture, DockServices.ReadFactoryAnimation, dockTicker))
         {
             Page = page,
         };
@@ -64,7 +67,8 @@ internal sealed class MainWindow : Window
         _ = Dispatcher.InvokeAsync(() =>
         {
             view.Detach();
-            ticker.Stop();
+            ticker.Pause();
+            dockTicker.Pause();
             Model = Build(Model.Page);
             _ = Model.Hardware.Update.CheckCommand.ExecuteAsync(null);
         });

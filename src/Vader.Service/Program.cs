@@ -76,7 +76,7 @@ internal static class Program
         var setup = new HideSetup(new HidHideDriver(), Path.Combine(folder, JournalFileName), Environment.ProcessPath ?? "", log,
             root => DeviceTree.Descendants(root).Select(d => d.InstanceId));
         return new SessionPorts(new DevicePadScan(), new ProcessScan(), new HidPadOpener(), new HidingControl(setup),
-            () => Environment.TickCount64);
+            () => Environment.TickCount64, new HidDockFinder());
     }
 
     private static SessionPorts NoPadPorts()

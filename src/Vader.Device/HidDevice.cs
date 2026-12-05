@@ -4,7 +4,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Vader.Device;
 
-public readonly record struct HidCaps(ushort UsagePage, ushort Usage, int InputLength, int OutputLength, int FeatureLength);
+public readonly record struct HidCaps(ushort UsagePage, ushort Usage, int InputLength, int OutputLength, int FeatureLength, ushort OutputValueCaps = 0, ushort OutputButtonCaps = 0);
 
 // One HID top-level collection of the pad. Interface is "MI_01" style, Collection "COL02" when the interface has
 // several; Caps is null (with Error) when Windows would not describe it.
@@ -22,6 +22,12 @@ public sealed record HidDevice(string Path, string? Interface, string? Collectio
     // through the HID class driver and sends nothing to the pad.
     public static IReadOnlyList<HidDevice> Enumerate()
     {
+        return Enumerate(HardwareId);
+    }
+
+    // Every collection whose path contains the given "vid_xxxx&pid_xxxx" text (a prefix of it matches a family).
+    public static IReadOnlyList<HidDevice> Enumerate(string hardwareId)
+    {
         Native.HidD_GetHidGuid(out Guid hid);
         if (Native.CM_Get_Device_Interface_List_SizeW(out uint length, ref hid, null, Native.CmGetDeviceInterfaceListPresent) != Native.CrSuccess || length <= 1)
         {
@@ -33,7 +39,7 @@ public sealed record HidDevice(string Path, string? Interface, string? Collectio
             return [];
         }
         return Native.SplitMultiString(buffer)
-            .Where(p => p.Contains(HardwareId, StringComparison.OrdinalIgnoreCase))
+            .Where(p => p.Contains(hardwareId, StringComparison.OrdinalIgnoreCase))
             .Order(StringComparer.OrdinalIgnoreCase)
             .Select(Describe)
             .ToArray();
@@ -62,12 +68,44 @@ public sealed record HidDevice(string Path, string? Interface, string? Collectio
             {
                 return null;
             }
-            return new HidCaps(caps.UsagePage, caps.Usage, caps.InputReportByteLength, caps.OutputReportByteLength, caps.FeatureReportByteLength);
+            return new HidCaps(caps.UsagePage, caps.Usage, caps.InputReportByteLength, caps.OutputReportByteLength, caps.FeatureReportByteLength,
+                caps.NumberOutputValueCaps, caps.NumberOutputButtonCaps);
         }
         finally
         {
             Native.HidD_FreePreparsedData(data);
         }
+    }
+
+    // The ID of the collection's output report: 0 when it has none, else the first one its descriptor declares.
+    internal static byte OutputReportId(SafeFileHandle handle, HidCaps caps)
+    {
+        if (!Native.HidD_GetPreparsedData(handle, out IntPtr data))
+        {
+            return 0;
+        }
+        try
+        {
+            return FirstId(data, caps, values: true) ?? FirstId(data, caps, values: false) ?? 0;
+        }
+        finally
+        {
+            Native.HidD_FreePreparsedData(data);
+        }
+    }
+
+    private static byte? FirstId(IntPtr data, HidCaps caps, bool values)
+    {
+        ushort count = values ? caps.OutputValueCaps : caps.OutputButtonCaps;
+        if (count == 0)
+        {
+            return null;
+        }
+        var buffer = new byte[count * Native.HidpCapsEntryBytes];
+        int status = values
+            ? Native.HidP_GetValueCaps(Native.HidpOutput, buffer, ref count, data)
+            : Native.HidP_GetButtonCaps(Native.HidpOutput, buffer, ref count, data);
+        return status == Native.HidpStatusSuccess && count > 0 ? buffer[Native.HidpReportIdOffset] : null;
     }
 
     // "&mi_01" in "...vid_37d7&pid_2401&mi_01&col02#..." gives "MI_01"; null when absent.

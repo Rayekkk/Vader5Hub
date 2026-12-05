@@ -86,6 +86,16 @@ internal static class LiveRenderer
             var reset = new ShellViewModel(new SampleConnection(SampleConnection.All[1].State), texts, null) { Page = ShellPage.Profiles };
             reset.Profiles.File.ResetCommand.Execute(null);
             PageRenderer.Render(new Shell { DataContext = reset }, Path.Combine(folder, $"page-profiles-reset-{suffix}.png"), 1500);
+            // The dock: a wave gradient, then the user's own animation.
+            foreach (var (name, effect) in new[] { ("dock", 5), ("dock-custom", DockViewModel.CustomIndex) })
+            {
+                var withDock = new ShellViewModel(new SampleConnection(LiveSamples.WithDock(SampleConnection.All[1].State)), texts, null,
+                    dock: LiveSamples.DockServices())
+                { Page = ShellPage.Dock };
+                withDock.Dock.EffectIndex = effect;
+                LiveSamples.SampleAnimation(withDock.Dock, effect);
+                PageRenderer.Render(new Shell { DataContext = withDock }, Path.Combine(folder, $"page-{name}-{suffix}.png"), 1150);
+            }
             LiveSamples.RenderFirmware(texts, Path.Combine(folder, $"page-settings-firmware-{suffix}.png"));
             LiveSamples.RenderRoundness(texts, Path.Combine(folder, $"page-test-round-{suffix}.png"));
             LiveSamples.RenderMyEffects(texts, Path.Combine(folder, $"page-lights-mine-{suffix}.png"));

@@ -7,6 +7,8 @@ public interface ITicker
 {
     // Replaces the previous pace.
     void Every(TimeSpan interval, Action tick);
+
+    void Pause();
 }
 
 public sealed class DispatcherTicker : ITicker
@@ -21,7 +23,7 @@ public sealed class DispatcherTicker : ITicker
         timer.Start();
     }
 
-    public void Stop()
+    public void Pause()
     {
         timer?.Stop();
     }

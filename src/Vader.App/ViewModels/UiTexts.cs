@@ -60,7 +60,8 @@ public sealed record UiTexts(
     IReadOnlyDictionary<string, string> Attention,
     ProfileTexts Profiles,
     DeviceTexts Device,
-    EditorTexts Editor)
+    EditorTexts Editor,
+    DockTexts Dock)
 {
     public static readonly UiTexts Polish = new(
         Cable: "Kabel USB",
@@ -128,7 +129,8 @@ public sealed record UiTexts(
         },
         Profiles: ProfileTexts.Polish,
         Device: DeviceTexts.Polish,
-        Editor: EditorTexts.Polish);
+        Editor: EditorTexts.Polish,
+        Dock: DockTexts.Polish);
 
     public static readonly UiTexts English = new(
         Cable: "USB cable",
@@ -196,7 +198,8 @@ public sealed record UiTexts(
         },
         Profiles: ProfileTexts.English,
         Device: DeviceTexts.English,
-        Editor: EditorTexts.English);
+        Editor: EditorTexts.English,
+        Dock: DockTexts.English);
 
     // The user's pick (Vader.Device LanguageFile), else the Windows display language, else English.
     public static UiTexts For(string? chosen, CultureInfo system)

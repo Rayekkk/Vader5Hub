@@ -32,6 +32,9 @@
       <v:PageHost For="Profiles" Current="{Binding Page}">
         <v:PageHost.Page><DataTemplate><v:ProfilesPage DataContext="{Binding Profiles}" /></DataTemplate></v:PageHost.Page>
       </v:PageHost>
+      <v:PageHost For="Dock" Current="{Binding Page}">
+        <v:PageHost.Page><DataTemplate><v:DockPage DataContext="{Binding Dock}" /></DataTemplate></v:PageHost.Page>
+      </v:PageHost>
       <v:PageHost For="Settings" Current="{Binding Page}">
         <v:PageHost.Page><DataTemplate><v:SettingsPage DataContext="{Binding Hardware}" /></DataTemplate></v:PageHost.Page>
       </v:PageHost>

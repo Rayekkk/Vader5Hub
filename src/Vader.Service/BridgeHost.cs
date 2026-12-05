@@ -9,6 +9,7 @@ namespace Vader.Service;
 internal sealed class BridgeHost(FileLog log, string mode, SettingsStore settings, SessionPorts ports, Action stop) : IDisposable
 {
     private SessionRunner? runner;
+    private DockRunner? dock;
     private DeviceWatcher? watcher;
     private ChannelHub? hub;
     private PipeServer? pipe;
@@ -16,8 +17,11 @@ internal sealed class BridgeHost(FileLog log, string mode, SettingsStore setting
     public void Start()
     {
         log.Write($"start ({mode}), pid {Environment.ProcessId}");
-        runner = new SessionRunner(new SessionDriver(ports, log), PadRequestsFor(ports), settings, log, new SpaceStationSwitch(log));
+        // Its own process scan: the session's reuses buffers from the session loop only.
+        dock = new DockRunner(ports.Dock ?? new NoDock(), new ProcessScan(), log);
+        runner = new SessionRunner(new SessionDriver(ports, log), PadRequestsFor(ports), settings, log, new SpaceStationSwitch(log), dock);
         runner.Start();
+        dock.Start();
         watcher = new DeviceWatcher(log, runner.Wake);
         hub = new ChannelHub(runner, log, stop);
         pipe = new PipeServer(hub, log);
@@ -42,6 +46,7 @@ internal sealed class BridgeHost(FileLog log, string mode, SettingsStore setting
         watcher?.Dispose();
         runner.Dispose();
         runner = null;
+        dock?.Dispose();
         log.Write("stop");
     }
 }

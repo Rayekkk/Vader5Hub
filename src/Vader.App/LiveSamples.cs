@@ -92,4 +92,44 @@ internal static class LiveSamples
             return Task.FromResult(Encoding.UTF8.GetBytes(answer.ToJsonString()));
         }
     }
+
+    // A dock that answered, as the Dock page's renders show it.
+    internal static ServiceState WithDock(ServiceState state)
+    {
+        var info = new Protocol.Dock.DockInfo(0, "1.0.2.3", false, false, true, true);
+        return state with { Status = state.Status! with { Dock = new DockState(info, null, true, 80) } };
+    }
+
+    internal static DockServices DockServices() => new(new NoColorPicker(), () => null, _ => null, null);
+
+    // The custom render shows a sample picture: a gold bolt on a dark blue sky, in 60 frames.
+    internal static void SampleAnimation(DockViewModel dock, int effect)
+    {
+        if (effect != DockViewModel.CustomIndex)
+        {
+            return;
+        }
+        const int size = 120;
+        var frames = new List<byte[]>();
+        for (int f = 0; f < 60; f++)
+        {
+            var pixels = new byte[size * size * 4];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    double bolt = Math.Abs(x / (double)size - (0.62 - y / (double)size * 0.35 + (y > size * 0.45 ? 0.18 : 0)));
+                    Rgb c = bolt < 0.07 ? new Rgb(255, 196, 40) : new Rgb(10, (byte)(20 + y / 3), (byte)(70 + y / 2));
+                    int at = (y * size + x) * 4;
+                    pixels[at] = c.B;
+                    pixels[at + 1] = c.G;
+                    pixels[at + 2] = c.R;
+                    pixels[at + 3] = 255;
+                }
+            }
+            frames.Add(pixels);
+        }
+        dock.Animation.Use("lightning.gif", new DockPicture(size, size, frames, [.. Enumerable.Repeat(60, frames.Count)]));
+        dock.Animation.FrameTo = 48;
+    }
 }
