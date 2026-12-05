@@ -97,6 +97,8 @@ internal sealed class SessionSim
         {
             Channel = true;
             ackedOnThisChannel = false;
+            // Steam's driver initialises a pad as it appears and takes it at once when the flag is already on.
+            Owner = ThirdParty && SteamRunning && SteamTakes ? "SDL" : Owner;
             statusReply = Status();
         }
     }
@@ -147,7 +149,7 @@ internal sealed class SessionSim
             hideFailed = true;
             return;
         }
-        TakenBeforeAck += want && Pads > 0 && !ackedOnThisChannel ? 1 : 0;
+        TakenBeforeAck += want && !ackedOnThisChannel ? 1 : 0;
         Hidden = want;
         HideLog.Add((Now, want));
     }

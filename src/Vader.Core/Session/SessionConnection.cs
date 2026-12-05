@@ -23,13 +23,20 @@ internal sealed class SessionConnection(SessionObservation opened)
     private int statusMisses;
     private long? steamWaitStart;
     private int resends;
+    private readonly bool steamAtOpen = opened.SteamRunning;
+    // Steam's driver takes a pad whose third-party flag is already on while it initialises the pad as it appears,
+    // before this service sends anything. A first 0x10 reading the flag on and no owner means that init failed, and
+    // Steam does not try again until the pad reconnects.
+    private bool initMissed;
+    private bool waitMissed;
 
     public PadStatus? Status { get; private set; }
 
     // The third-party value the pad last acknowledged in this connection; null before the first acknowledgement.
     public bool? Acked { get; private set; }
 
-    public bool SteamMissed { get; private set; }
+    // Shown once 0x11 is acknowledged on while Steam runs, until Steam holds the pad.
+    public bool SteamMissed => steamWaitStart is not null && (initMissed || waitMissed);
 
     public bool OldFirmware => firmware < MinimumSteamFirmware;
 
@@ -121,6 +128,7 @@ internal sealed class SessionConnection(SessionObservation opened)
             statusMisses += statusPending ? 1 : 0;
             return;
         }
+        initMissed |= Status is null && steamAtOpen && status.ThirdParty && status.Owner != SteamOwner;
         Status = status;
         statusMisses = 0;
         // Read after the acknowledged 0x11 (commands go out in that order): a different flag was changed elsewhere.
@@ -137,7 +145,7 @@ internal sealed class SessionConnection(SessionObservation opened)
         {
             steamWaitStart = null;
             resends = 0;
-            SteamMissed = false;
+            waitMissed = false;
             return false;
         }
         steamWaitStart ??= now;
@@ -148,7 +156,7 @@ internal sealed class SessionConnection(SessionObservation opened)
             resends += due ? 1 : 0;
             return due;
         }
-        SteamMissed = waited >= SteamMissedMs;
+        waitMissed = waited >= SteamMissedMs;
         return false;
     }
 }

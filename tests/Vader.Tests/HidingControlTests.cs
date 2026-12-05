@@ -43,24 +43,6 @@ public sealed class HidingControlTests : IDisposable
     }
 
     [Fact]
-    public void With_no_pad_a_rule_is_armed_over_the_instances_the_pad_had_last_time()
-    {
-        hiding.Apply(true, none, 0);
-        Assert.Equal(HidingState.None, hiding.Observe(0));
-
-        hiding.Apply(true, pad, 100);
-        hiding.Apply(false, none, 200);
-        Assert.Empty(driver.BlockedInstanceIds);
-
-        hiding.Apply(true, none, 300);
-        Assert.Equal(HidingState.Held, hiding.Observe(300));
-        Assert.Equal([Function, Child], driver.BlockedInstanceIds);
-
-        hiding.Apply(true, pad, 400);
-        Assert.Equal([Function, Child], driver.BlockedInstanceIds);
-    }
-
-    [Fact]
     public void A_failed_attempt_is_reported_once()
     {
         driver.IsAppListInverted = true;

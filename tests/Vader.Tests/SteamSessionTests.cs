@@ -3,14 +3,13 @@ using Vader.Core.Session;
 
 namespace Vader.Tests;
 
-// Steam modes driven through time. Every scenario also checks that no rule was taken over a present pad before an
-// acknowledged 0x11.
+// Steam modes driven through time. Every scenario also checks that no rule was taken before an acknowledged 0x11.
 public class SteamSessionTests
 {
     [Fact]
     public void Cold_start_with_Steam_running_sends_0x11_once_hides_on_its_reply_and_then_polls_every_30_s()
     {
-        // The flag is already on from an earlier run: 0x11 is sent anyway, Steam re-checks on its reply.
+        // The flag is already on from an earlier run: Steam takes the pad as it appears; 0x11 is sent anyway.
         var sim = new SessionSim { SteamRunning = true, ThirdParty = true };
         sim.Settle();
         Assert.Equal([(1000L, true)], sim.Sets);
@@ -18,8 +17,8 @@ public class SteamSessionTests
         sim.Run(65_000);
         Assert.Equal(SessionPhase.Steam, sim.Last.Phase);
         Assert.Equal(AttentionCode.None, sim.Last.Attention);
-        // Once Steam holds the pad, one 0x10 every 30 s and nothing else.
-        Assert.Equal([2000L, 32_000L, 62_000L], sim.StatusQueries);
+        // Steam holds the pad from the start: one 0x10 every 30 s and nothing else.
+        Assert.Equal([31_000L, 61_000L], sim.StatusQueries);
         Assert.Single(sim.Sets);
         Assert.Equal(0, sim.TakenBeforeAck);
     }
@@ -44,50 +43,28 @@ public class SteamSessionTests
     }
 
     [Fact]
-    public void With_no_pad_the_rule_is_armed_while_Steam_mode_applies_and_held_as_the_pad_appears()
+    public void A_pad_that_appears_with_the_flag_on_and_no_owner_is_reported_missed_at_once()
     {
-        var sim = new SessionSim { Pads = 0, SteamRunning = true, ThirdParty = true };
-        sim.Run(2000);
+        // Steam's own init failed when the pad appeared; it will not try again until the pad reconnects.
+        var sim = new SessionSim { SteamRunning = true, ThirdParty = true, SteamTakes = false };
+        sim.Settle();
+        Assert.Equal(AttentionCode.SteamMissed, sim.Last.Attention);
         Assert.True(sim.Hidden);
 
-        sim.SteamRunning = false;
-        sim.Settle();
-        Assert.False(sim.Hidden);
-
-        sim.SteamRunning = true;
-        sim.Settle();
-        Assert.True(sim.Hidden);
-        int changes = sim.HideLog.Count;
-
-        sim.Pads = 1;
-        sim.Run(5000);
-        Assert.Equal(changes, sim.HideLog.Count);
+        sim.SteamTakes = true;
+        sim.Run(SessionTimings.SteamResendMs[0] + 500);
         Assert.Equal(SessionPhase.Steam, sim.Last.Phase);
-        Assert.Equal(0, sim.TakenBeforeAck);
+        Assert.Equal(AttentionCode.None, sim.Last.Attention);
     }
 
     [Fact]
-    public void With_no_pad_nothing_is_armed_in_Never_or_while_Space_Station_runs()
+    public void A_pad_that_appears_with_the_flag_off_waits_the_full_time_before_reporting_a_miss()
     {
-        var never = new SessionSim { Pads = 0, SteamRunning = true, Mode = SteamMode.Never };
-        never.Run(2000);
-        Assert.Empty(never.HideLog);
-
-        var spaceStation = new SessionSim { Pads = 0, SteamRunning = true, SpaceStation = true };
-        spaceStation.Run(2000);
-        Assert.Empty(spaceStation.HideLog);
-    }
-
-    [Fact]
-    public void An_armed_rule_is_released_when_the_pad_appears_and_0x11_is_never_acknowledged()
-    {
-        var sim = new SessionSim { Pads = 0, SteamRunning = true, SetAnswers = false };
-        sim.Run(1000);
-        Assert.True(sim.Hidden);
-
-        sim.Pads = 1;
-        sim.Run(SessionTimings.KeptRuleMs + 2000);
-        Assert.False(sim.Hidden);
+        var sim = new SessionSim { SteamRunning = true, SteamTakes = false };
+        sim.Run(SessionTimings.SteamMissedMs);
+        Assert.Equal(AttentionCode.None, sim.Last.Attention);
+        sim.Run(2000);
+        Assert.Equal(AttentionCode.SteamMissed, sim.Last.Attention);
     }
 
     [Fact]

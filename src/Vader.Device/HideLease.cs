@@ -3,17 +3,12 @@ using Vader.Core;
 namespace Vader.Device;
 
 // Descendants lists the instance IDs below a pad root (real one: DeviceTree.Descendants).
-public sealed record HideSetup(IHidHide HidHide, string JournalPath, string AppPath, ILog Log, Func<string, IEnumerable<string>> Descendants)
-{
-    // Kept beside the journal; unlike it, it outlives the rule.
-    public string KnownPath => Path.Combine(Path.GetDirectoryName(JournalPath) ?? "", "xinput-known.json");
-}
+public sealed record HideSetup(IHidHide HidHide, string JournalPath, string AppPath, ILog Log, Func<string, IEnumerable<string>> Descendants);
 
 // Hides the pad's XInput function (MI_00 and its IG_ children) with HidHide so Steam does not list it as a second
 // pad. HidHide only stops new opens, so the rule is kept while the pad is away and a program that
 // already holds the XInput pad keeps it until the pad reconnects. This replaces restarting MI_00,
-// which Windows vetoed. A rule over a present pad is taken only after the 0x11 acknowledgement; Arm takes one over
-// the instances the pad had last time, while it is away.
+// which Windows vetoed. Callers hide only after the 0x11 acknowledgement.
 // The journal is written before any change, so a crash is undone by Recover on the next service start.
 public sealed class HideLease : IDisposable
 {
@@ -58,18 +53,6 @@ public sealed class HideLease : IDisposable
         {
             throw new IOException("The Vader 5 Pro has no XInput function to hide.");
         }
-        return Create(setup, root, instances, "Hid");
-    }
-
-    // Null when no instances are known yet: the pad has never been hidden on this PC.
-    public static HideLease? Arm(HideSetup setup)
-    {
-        var known = KnownXInput.Read(setup.KnownPath);
-        return known is null ? null : Create(setup, known.Root, known.Instances, "Hiding ahead of the pad");
-    }
-
-    private static HideLease Create(HideSetup setup, string root, string[] instances, string verb)
-    {
         if (File.Exists(setup.JournalPath))
         {
             throw new IOException("A previous hiding rule must be recovered first.");
@@ -92,8 +75,7 @@ public sealed class HideLease : IDisposable
         journal.Write(setup.JournalPath);
         var lease = new HideLease(setup, journal);
         lease.Apply(instances);
-        setup.Log.Write($"{verb} {instances.Length} XInput instances of the Vader 5 Pro: {string.Join(", ", instances)}");
-        lease.Remember();
+        setup.Log.Write($"Hid {instances.Length} XInput instances of the Vader 5 Pro: {string.Join(", ", instances)}");
         return lease;
     }
 
@@ -117,20 +99,6 @@ public sealed class HideLease : IDisposable
         }
         Confirm(added);
         setup.Log.Write("Hiding rule extended to " + string.Join(", ", added));
-        Remember();
-    }
-
-    // Losing the record costs only the head start on the next appearance, so a failed write does not fail the rule.
-    private void Remember()
-    {
-        try
-        {
-            KnownXInput.Remember(setup.KnownPath, journal.Root, journal.Instances);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            setup.Log.Write($"Recording the pad's XInput instances failed: {ex.Message}");
-        }
     }
 
     // Undoes a rule a crashed run left behind. A journal of another installation is refused, not undone.
