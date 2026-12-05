@@ -39,7 +39,8 @@ internal sealed class HidingControl(HideSetup setup) : IHiding
         return missingSince is null ? HidingState.None : HidingState.Missing;
     }
 
-    // A rule is kept while no pad or a switched-off pad is present; it moves only to another root.
+    // A rule is kept while no pad or a switched-off pad is present; it moves only to another root. With no pad
+    // present one is armed over the instances the pad had last time.
     public void Apply(bool hide, PadScan scan, long now)
     {
         bool otherRoot = lease is not null && scan.Roots.Count == 1
@@ -48,7 +49,7 @@ internal sealed class HidingControl(HideSetup setup) : IHiding
         {
             Release();
         }
-        if (!hide || scan.Roots.Count != 1)
+        if (!hide || scan.Roots.Count > 1 || (scan.Roots.Count == 0 && lease is not null))
         {
             return;
         }
@@ -56,7 +57,7 @@ internal sealed class HidingControl(HideSetup setup) : IHiding
         {
             if (lease is null)
             {
-                Take(scan.Roots[0], now);
+                Take(scan.Roots.Count == 1 ? scan.Roots[0] : null, now);
             }
             else if (!lease.Covers(scan.XInput))
             {
@@ -81,8 +82,13 @@ internal sealed class HidingControl(HideSetup setup) : IHiding
         }
     }
 
-    private void Take(string root, long now)
+    // Root null: arm over the known instances, if any.
+    private void Take(string? root, long now)
     {
+        if (root is null && !File.Exists(setup.KnownPath))
+        {
+            return;
+        }
         if (!Installed())
         {
             missingSince = now;
@@ -90,7 +96,7 @@ internal sealed class HidingControl(HideSetup setup) : IHiding
             return;
         }
         HideLease.CheckAvailable(setup.HidHide);
-        lease = HideLease.Create(setup, root);
+        lease = root is null ? HideLease.Arm(setup) : HideLease.Create(setup, root);
         lastError = "";
     }
 

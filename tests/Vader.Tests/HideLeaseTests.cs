@@ -41,6 +41,25 @@ public sealed class HideLeaseTests : IDisposable
     }
 
     [Fact]
+    public void Arm_covers_every_XInput_child_the_pad_has_had()
+    {
+        Assert.Null(HideLease.Arm(Setup()));
+        using (var lease = HideLease.Create(Setup(), Root))
+        {
+            lease.Extend([Function, NewChild]);
+        }
+        Assert.Empty(hidHide.Blocked);
+
+        using (var armed = HideLease.Arm(Setup()))
+        {
+            Assert.NotNull(armed);
+            Assert.Equal(Root, armed.Root);
+            Assert.Equal([Function, Child, NewChild], hidHide.Blocked);
+        }
+        Assert.Empty(hidHide.Blocked);
+    }
+
+    [Fact]
     public void Rules_and_settings_that_existed_before_are_kept()
     {
         hidHide.IsActive = true;

@@ -147,7 +147,7 @@ internal sealed class SessionSim
             hideFailed = true;
             return;
         }
-        TakenBeforeAck += want && !ackedOnThisChannel ? 1 : 0;
+        TakenBeforeAck += want && Pads > 0 && !ackedOnThisChannel ? 1 : 0;
         Hidden = want;
         HideLog.Add((Now, want));
     }

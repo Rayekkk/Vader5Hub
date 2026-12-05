@@ -3,7 +3,8 @@ using Vader.Core.Session;
 
 namespace Vader.Tests;
 
-// Steam modes driven through time. Every scenario also checks that no rule was taken before an acknowledged 0x11.
+// Steam modes driven through time. Every scenario also checks that no rule was taken over a present pad before an
+// acknowledged 0x11.
 public class SteamSessionTests
 {
     [Fact]
@@ -40,6 +41,53 @@ public class SteamSessionTests
         sim.Run(1500);
         Assert.Equal(SessionPhase.Steam, sim.Last.Phase);
         Assert.Equal(0, sim.TakenBeforeAck);
+    }
+
+    [Fact]
+    public void With_no_pad_the_rule_is_armed_while_Steam_mode_applies_and_held_as_the_pad_appears()
+    {
+        var sim = new SessionSim { Pads = 0, SteamRunning = true, ThirdParty = true };
+        sim.Run(2000);
+        Assert.True(sim.Hidden);
+
+        sim.SteamRunning = false;
+        sim.Settle();
+        Assert.False(sim.Hidden);
+
+        sim.SteamRunning = true;
+        sim.Settle();
+        Assert.True(sim.Hidden);
+        int changes = sim.HideLog.Count;
+
+        sim.Pads = 1;
+        sim.Run(5000);
+        Assert.Equal(changes, sim.HideLog.Count);
+        Assert.Equal(SessionPhase.Steam, sim.Last.Phase);
+        Assert.Equal(0, sim.TakenBeforeAck);
+    }
+
+    [Fact]
+    public void With_no_pad_nothing_is_armed_in_Never_or_while_Space_Station_runs()
+    {
+        var never = new SessionSim { Pads = 0, SteamRunning = true, Mode = SteamMode.Never };
+        never.Run(2000);
+        Assert.Empty(never.HideLog);
+
+        var spaceStation = new SessionSim { Pads = 0, SteamRunning = true, SpaceStation = true };
+        spaceStation.Run(2000);
+        Assert.Empty(spaceStation.HideLog);
+    }
+
+    [Fact]
+    public void An_armed_rule_is_released_when_the_pad_appears_and_0x11_is_never_acknowledged()
+    {
+        var sim = new SessionSim { Pads = 0, SteamRunning = true, SetAnswers = false };
+        sim.Run(1000);
+        Assert.True(sim.Hidden);
+
+        sim.Pads = 1;
+        sim.Run(SessionTimings.KeptRuleMs + 2000);
+        Assert.False(sim.Hidden);
     }
 
     [Fact]

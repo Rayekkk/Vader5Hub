@@ -89,11 +89,12 @@ public sealed class SteamSession
         return new SessionDecision(false, null, false, false, o.ChannelOpen, SessionPhase.Blocked, attention);
     }
 
-    // No session: a held rule stays across a switched-off pad, so the pad is hidden again the moment it reconnects.
+    // No session: while Steam mode applies the rule is held with no pad present, so the pad is hidden the moment it
+    // appears. Steam opens a visible XInput pad within about a second, before the 0x11 acknowledgement could arrive.
     private SessionDecision Idle(SessionObservation o, SessionPhase phase, bool close)
     {
         bool modeOn = ModeWantsOn(o);
-        bool hide = Hide(o, KeepsRule(o, modeOn));
+        bool hide = Hide(o, o.PadCount == 0 ? modeOn : KeepsRule(o, modeOn));
         return new SessionDecision(false, null, false, hide, close, phase, HideAttention(o, modeOn));
     }
 
@@ -150,7 +151,7 @@ public sealed class SteamSession
         return c.Acked == true || (c.Acked is null && KeepsRule(o, wantOn));
     }
 
-    // A held rule lasts while the pad is absent and for KeptRuleMs after it appears.
+    // A held rule lasts for KeptRuleMs after the pad appears.
     private bool KeepsRule(SessionObservation o, bool wantOn) =>
         wantOn && o.Hiding == HidingState.Held && (keptSince is null || o.NowMs - keptSince < KeptRuleMs);
 

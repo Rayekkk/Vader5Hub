@@ -49,4 +49,5 @@ internal sealed class HideJournal
 }
 
 [JsonSerializable(typeof(HideJournal))]
+[JsonSerializable(typeof(KnownXInput))]
 internal sealed partial class HideJournalJson : JsonSerializerContext;
