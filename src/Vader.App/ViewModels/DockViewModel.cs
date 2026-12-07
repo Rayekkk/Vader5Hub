@@ -134,8 +134,8 @@ public sealed partial class DockViewModel : ObservableObject
     public void OnState(DockState? dock)
     {
         CanEdit = dock is { Info: not null, SpaceStation: false } && !Sending;
-        FirmwareLine = dock?.Info?.Firmware is { } firmware ? string.Format(CultureInfo.CurrentCulture, Texts.FirmwareFormat, firmware) : "";
-        ShowOptions(dock?.Info);
+        FirmwareLine = StatusLine(dock);
+        ShowDock(dock);
         if (dock is null)
         {
             adopted = false;
@@ -144,6 +144,10 @@ public sealed partial class DockViewModel : ObservableObject
         if (dock.SpaceStation)
         {
             Message = Texts.SpaceStation;
+        }
+        else if (dock.Released)
+        {
+            Message = Texts.Released;
         }
         else if (dock.UploadPercent is { } percent)
         {

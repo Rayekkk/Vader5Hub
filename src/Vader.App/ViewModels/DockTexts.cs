@@ -42,7 +42,12 @@ public sealed record DockTexts(
     string LightingSyncDetail,
     string LightsOffWithPc,
     string LightsOffWithPcDetail,
-    string FirmwareFormat)
+    string FirmwareFormat,
+    string PadSeated,
+    string PadAway,
+    string Release,
+    string ReleaseDetail,
+    string Released)
 {
     public static readonly DockTexts Polish = new(
         Title: "Stacja",
@@ -92,11 +97,16 @@ public sealed record DockTexts(
         BatteryAnimationDetail: "Stacja pokazuje poziom baterii pada animacją, gdy pad się na niej ładuje.",
         SleepWhileCharging: "Uśpienie podczas ładowania",
         SleepWhileChargingDetail: "Na stacji pad śpi, a światła obu gasną; zdjęcie go budzi. Wyłącza poziom baterii.",
-        LightingSync: "Ten sam efekt co pad",
-        LightingSyncDetail: "Stacja powtarza efekt świateł pada. Wyłączone: stacja trzyma efekt ustawiony tutaj.",
+        LightingSync: "Pad świeci jak stacja",
+        LightingSyncDetail: "Pad leżący na stacji przejmuje jej efekt świateł.",
         LightsOffWithPc: "Gaśnie razem z komputerem",
         LightsOffWithPcDetail: "Stacja gaśnie, gdy Windows się wyłącza albo usypia. Wyłączone: jej światła zostają.",
-        FirmwareFormat: "Oprogramowanie stacji {0}");
+        FirmwareFormat: "Oprogramowanie stacji {0}",
+        PadSeated: "pad leży na stacji",
+        PadAway: "pada nie ma na stacji",
+        Release: "Oddaj stację innemu programowi",
+        ReleaseDetail: "Na przykład SignalRGB. Hub zamyka połączenie ze stacją i niczego do niej nie wysyła, więc programy się nie gryzą. Wybór zostaje po ponownym uruchomieniu.",
+        Released: "Stacją steruje teraz inny program. Wyłącz przełącznik, żeby ustawiać ją tutaj.");
 
     public static readonly DockTexts English = new(
         Title: "Dock",
@@ -146,9 +156,14 @@ public sealed record DockTexts(
         BatteryAnimationDetail: "The dock shows the pad's battery level as an animation while the pad charges on it.",
         SleepWhileCharging: "Sleep while charging",
         SleepWhileChargingDetail: "On the dock the pad sleeps and both lights go out; lifting it wakes it. Turns off the battery level.",
-        LightingSync: "Same effect as the pad",
-        LightingSyncDetail: "The dock follows the pad's lighting effect. Off: the dock keeps the effect set here.",
+        LightingSync: "Pad lights like the dock",
+        LightingSyncDetail: "A pad on the dock takes on the dock's lighting effect.",
         LightsOffWithPc: "Lights off with the PC",
         LightsOffWithPcDetail: "The dock goes dark when Windows shuts down or sleeps. Off: its lights stay on.",
-        FirmwareFormat: "Dock firmware {0}");
+        FirmwareFormat: "Dock firmware {0}",
+        PadSeated: "the pad is on the dock",
+        PadAway: "the pad is not on the dock",
+        Release: "Leave the dock to another program",
+        ReleaseDetail: "For example SignalRGB. The hub closes its connection to the dock and sends it nothing, so the two do not clash. The choice is kept across restarts.",
+        Released: "Another program controls the dock now. Switch this off to set the dock here.");
 }

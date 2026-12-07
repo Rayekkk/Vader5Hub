@@ -2,16 +2,20 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Vader.App.Services;
 using Vader.App.ViewModels;
 using Vader.App.Views;
 using Vader.Core.PcSide;
+using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
 
 namespace Vader.App;
 
 // The settings window, on the connection Program opens for it.
-internal sealed class MainWindow : Window
+internal sealed class MainWindow : FluentWindow
 {
     // The smallest window every page is laid out for (the narrow renders use it).
     internal const double SmallestWidth = 960;
@@ -19,6 +23,8 @@ internal sealed class MainWindow : Window
 
     private readonly IBridgeConnection connection;
     private readonly IPcStore pcStore;
+    // Holds the pages under the title bar; a new language replaces what it holds.
+    private readonly Border pageHost = new();
     private ConnectionView view;
     private DispatcherTicker ticker;
     private DispatcherTicker dockTicker;
@@ -32,6 +38,11 @@ internal sealed class MainWindow : Window
         MinWidth = SmallestWidth;
         MinHeight = SmallestHeight;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        ExtendsContentIntoTitleBar = true;
+        WindowBackdropType = Theme.Backdrop;
+        Content = Chrome();
+        // The window follows a light/dark switch in Windows while it is open.
+        SystemThemeWatcher.Watch(this, Theme.Backdrop, updateAccents: true);
         this.connection = connection;
         this.pcStore = pcStore ?? new Vader.Device.PcSettingsFile();
         Model = Build(ShellPage.Overview);
@@ -56,8 +67,21 @@ internal sealed class MainWindow : Window
         {
             Page = page,
         };
-        Content = new Shell { DataContext = model };
+        pageHost.Child = new Shell { DataContext = model };
         return model;
+    }
+
+    // The title bar replaces the window's own, so the backdrop reaches the top edge.
+    private Grid Chrome()
+    {
+        var root = new Grid();
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition());
+        var icon = new BitmapImage(new Uri("pack://application:,,,/Vader5Hub;component/Assets/AppIcon.png"));
+        root.Children.Add(new TitleBar { Title = Title, Icon = new ImageIcon { Source = icon } });
+        Grid.SetRow(pageHost, 1);
+        root.Children.Add(pageHost);
+        return root;
     }
 
     // The pages are built in one language, so a new one rebuilds them on the page the user is on. The language list that

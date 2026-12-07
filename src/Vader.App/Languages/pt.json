@@ -685,10 +685,15 @@
     "BatteryAnimationDetail": "A base mostra o nível da bateria do comando com uma animação enquanto carrega nela.",
     "SleepWhileCharging": "Repouso ao carregar",
     "SleepWhileChargingDetail": "Na base o comando dorme e as luzes de ambos apagam-se; levantá-lo acorda-o. Desliga o nível da bateria.",
-    "LightingSync": "O mesmo efeito que o comando",
-    "LightingSyncDetail": "A base segue o efeito de luzes do comando. Desligado: a base mantém o efeito definido aqui.",
+    "LightingSync": "O comando acende como a base",
+    "LightingSyncDetail": "Um comando pousado na base adota o seu efeito de luz.",
     "LightsOffWithPc": "Luzes apagadas com o PC",
     "LightsOffWithPcDetail": "A base apaga-se quando o Windows desliga ou suspende. Desligado: as luzes ficam acesas.",
-    "FirmwareFormat": "Firmware da base {0}"
+    "FirmwareFormat": "Firmware da base {0}",
+    "PadSeated": "o comando está na base",
+    "PadAway": "o comando não está na base",
+    "Release": "Deixar a base a outro programa",
+    "ReleaseDetail": "Por exemplo, o SignalRGB. O hub fecha a ligação à base e não lhe envia nada, para que os programas não entrem em conflito. A escolha mantém-se após reiniciar.",
+    "Released": "Outro programa controla agora a base. Desliga isto para a configurar aqui."
   }
 }

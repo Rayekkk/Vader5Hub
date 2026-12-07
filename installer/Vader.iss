@@ -1,6 +1,6 @@
 ﻿; The Vader5 Hub installer. Built by Build.Vader.ps1 at the repository root.
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef PackageDir
   #define PackageDir "..\artifacts\vader\package"
@@ -160,7 +160,8 @@ Source: "..\vendor\drivers\{#HidHideInstaller}"; Flags: dontcopy
 Source: "{#DesktopRuntime}"; DestName: "{#RuntimeInstaller}"; Flags: dontcopy
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\vendor\licenses\HidHide-MIT.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+; Every bundled component's licence text, as NOTICE lists them.
+Source: "..\vendor\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Dirs]
 ; Settings, logs and profile backups outlive the app.

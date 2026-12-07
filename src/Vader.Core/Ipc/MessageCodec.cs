@@ -67,6 +67,7 @@ public static class MessageCodec
                 or RequestKind.ReadDock => true,
             RequestKind.SetDockOption => request.DockOption is { } option && Enum.IsDefined(option) && request.Value is 0 or 1,
             RequestKind.UploadDock => DockBlob.IsValid(request.Data),
+            RequestKind.ReleaseDock => request.Value is 0 or 1,
             RequestKind.SetSteamMode => request.Mode is { } mode && Enum.IsDefined(mode),
             RequestKind.ReadBlock => IsSlotBlock(request),
             RequestKind.WriteBlock => IsSlotBlock(request) && request.Data?.Length == Protocol.Blocks.Layout(request.Block!.Value).Length,

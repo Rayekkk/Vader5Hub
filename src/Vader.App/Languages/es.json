@@ -685,10 +685,15 @@
     "BatteryAnimationDetail": "La base muestra el nivel de batería del mando con una animación mientras se carga en ella.",
     "SleepWhileCharging": "Reposo al cargar",
     "SleepWhileChargingDetail": "En la base el mando duerme y las luces de ambos se apagan; levantarlo lo despierta. Desactiva el nivel de batería.",
-    "LightingSync": "El mismo efecto que el mando",
-    "LightingSyncDetail": "La base sigue el efecto de luces del mando. Desactivado: la base mantiene el efecto elegido aquí.",
+    "LightingSync": "El mando brilla como la base",
+    "LightingSyncDetail": "El mando colocado en la base adopta su efecto de luz.",
     "LightsOffWithPc": "Luces apagadas con el PC",
     "LightsOffWithPcDetail": "La base se apaga cuando Windows se apaga o suspende. Desactivado: sus luces siguen encendidas.",
-    "FirmwareFormat": "Firmware de la base {0}"
+    "FirmwareFormat": "Firmware de la base {0}",
+    "PadSeated": "el mando está en la base",
+    "PadAway": "el mando no está en la base",
+    "Release": "Ceder la base a otro programa",
+    "ReleaseDetail": "Por ejemplo, SignalRGB. El hub cierra su conexión con la base y no le envía nada, para que los programas no choquen. La elección se mantiene tras reiniciar.",
+    "Released": "Ahora otro programa controla la base. Desactiva esto para ajustarla aquí."
   }
 }

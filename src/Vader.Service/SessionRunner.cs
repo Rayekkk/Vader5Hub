@@ -99,7 +99,7 @@ internal sealed class SessionRunner : IBridgeControl, IDisposable
             {
                 return Task.FromResult(ResultKind.Ok);
             }
-            _ = store.Save(new ServiceSettings(mode));
+            _ = store.Save(store.Load() with { SteamMode = mode });
             status = status with { SteamMode = mode };
             changed = status;
         }
@@ -117,9 +117,27 @@ internal sealed class SessionRunner : IBridgeControl, IDisposable
         return done ? ResultKind.Ok : ResultKind.Failed;
     }
 
+    // Kept even without a dock connected, so a dock plugged in later stays with the other program.
+    private async Task<PadReply> ReleaseDockAsync(bool release, CancellationToken cancel)
+    {
+        lock (gate)
+        {
+            _ = store.Save(store.Load() with { DockReleased = release });
+        }
+        if (dock is not null)
+        {
+            await dock.ReleaseAsync(release, cancel).ConfigureAwait(false);
+        }
+        return new PadReply(ResultKind.Ok);
+    }
+
     // Served by the loop between steps; the reply comes when the pad answered (or did not).
     public Task<PadReply> PadRequestAsync(Request request, CancellationToken cancel)
     {
+        if (request.Kind == RequestKind.ReleaseDock)
+        {
+            return ReleaseDockAsync(request.Value == 1, cancel);
+        }
         if (request.Kind is RequestKind.ReadDock or RequestKind.SetDockOption or RequestKind.UploadDock)
         {
             return dock?.RequestAsync(request, cancel) ?? Task.FromResult(new PadReply(ResultKind.NoDock));

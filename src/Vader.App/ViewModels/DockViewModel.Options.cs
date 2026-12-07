@@ -1,15 +1,24 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Vader.Core.Ipc;
 using Vader.Protocol.Dock;
 
 namespace Vader.App.ViewModels;
 
-// The dock's four options. Each switch sends its own request at once; the switches show what the dock last reported,
-// so a refused change springs back.
+// The dock's state line, its four options and the switch that leaves it to another program. Each switch sends its own
+// request at once and shows what the service last reported, so a refused change springs back.
 public sealed partial class DockViewModel
 {
     // Set while the switches show the service's state, so that showing it sends nothing.
     private bool showing;
+
+    // The dock is left to another program (e.g. SignalRGB): the service keeps it closed.
+    [ObservableProperty]
+    public partial bool Released { get; set; }
+
+    // The switch is offered while a dock is connected and Space Station does not hold it.
+    [ObservableProperty]
+    public partial bool CanRelease { get; set; }
 
     [ObservableProperty]
     public partial bool BatteryAnimation { get; set; }
@@ -23,6 +32,15 @@ public sealed partial class DockViewModel
     [ObservableProperty]
     public partial bool LightsOffWithPc { get; set; }
 
+    partial void OnReleasedChanged(bool value)
+    {
+        if (!showing)
+        {
+            Message = "";
+            _ = connection.SendAsync(new Request(IpcProtocol.Version, 0, RequestKind.ReleaseDock, Value: value ? 1 : 0));
+        }
+    }
+
     partial void OnBatteryAnimationChanged(bool value) => Change(DockOption.BatteryAnimation, value);
 
     partial void OnSleepWhileChargingChanged(bool value) => Change(DockOption.SleepWhileCharging, value);
@@ -30,6 +48,26 @@ public sealed partial class DockViewModel
     partial void OnLightingSyncChanged(bool value) => Change(DockOption.LightingSync, value);
 
     partial void OnLightsOffWithPcChanged(bool value) => Change(DockOption.LightsOffWithPc, value);
+
+    private void ShowDock(DockState? dock)
+    {
+        showing = true;
+        Released = dock?.Released ?? false;
+        showing = false;
+        CanRelease = dock is { SpaceStation: false } && !Sending;
+        ShowOptions(dock?.Info);
+    }
+
+    // Firmware and whether the pad sits on the dock; the dock reports the latter every second while it has power.
+    private string StatusLine(DockState? dock)
+    {
+        if (dock?.Info is not { } info)
+        {
+            return "";
+        }
+        string pad = dock.PadSeated ? Texts.PadSeated : Texts.PadAway;
+        return info.Firmware is { } firmware ? string.Format(CultureInfo.CurrentCulture, Texts.FirmwareFormat, firmware) + " · " + pad : pad;
+    }
 
     private void ShowOptions(DockInfo? info)
     {

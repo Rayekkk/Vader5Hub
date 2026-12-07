@@ -98,6 +98,38 @@ public sealed class DockRunnerTests : IDisposable
         Assert.Null(runner.State);
     }
 
+    [Fact]
+    public async Task A_dock_left_to_another_program_is_closed_and_sent_nothing_until_taken_back()
+    {
+        await runner.StepAsync(CancellationToken.None);
+        int sentBefore = dock.Sent.Count;
+
+        await runner.ReleaseAsync(true, CancellationToken.None);
+        await runner.StepAsync(CancellationToken.None);
+        var refused = await runner.RequestAsync(Option(DockOption.LightingSync, true), CancellationToken.None);
+
+        Assert.True(runner.State!.Released);
+        Assert.Null(runner.State.Info);
+        Assert.Equal(sentBefore, dock.Sent.Count);
+        Assert.Equal(ResultKind.NoDock, refused.Result);
+
+        await runner.ReleaseAsync(false, CancellationToken.None);
+
+        Assert.False(runner.State!.Released);
+        Assert.NotNull(runner.State.Info);
+    }
+
+    [Fact]
+    public async Task A_dock_released_at_start_is_never_opened()
+    {
+        using var released = new DockRunner(finder, processes, new ListLog(), released: true);
+
+        await released.StepAsync(CancellationToken.None);
+
+        Assert.True(released.State!.Released);
+        Assert.Empty(dock.Sent);
+    }
+
     private static Request Option(DockOption option, bool on)
     {
         return new Request(IpcProtocol.Version, 1, RequestKind.SetDockOption, Value: on ? 1 : 0, DockOption: option);

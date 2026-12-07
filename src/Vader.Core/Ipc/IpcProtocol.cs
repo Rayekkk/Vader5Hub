@@ -4,7 +4,7 @@ namespace Vader.Core.Ipc;
 public static class IpcProtocol
 {
     // Both sides must match exactly; a mismatch is answered with ResultKind.UnsupportedVersion, never a crash.
-    public const int Version = 3;
+    public const int Version = 4;
 
     // Distinct from the pipe of earlier versions ("VaderInputBridge").
     public const string PipeName = "Vader5Hub.Channel";

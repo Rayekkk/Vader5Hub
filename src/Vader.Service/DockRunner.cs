@@ -5,8 +5,9 @@ using Vader.Protocol.Dock;
 namespace Vader.Service;
 
 // The charging dock beside the pad session: its own loop finds it, reads what Space Station reads on connecting, and
-// serves the dock requests one at a time. While Space Station runs the dock is left to it.
-internal sealed class DockRunner(IDockFinder finder, IProcessScan processes, ILog log) : IDisposable
+// serves the dock requests one at a time. While Space Station runs, or while the user left the dock to another
+// program (released), the dock is not opened at all.
+internal sealed class DockRunner(IDockFinder finder, IProcessScan processes, ILog log, bool released = false) : IDisposable
 {
     private const int ScanMs = 2000;
     // Space Station waits this long after opening the dock before its first command.
@@ -22,6 +23,7 @@ internal sealed class DockRunner(IDockFinder finder, IProcessScan processes, ILo
     private DockState? state;
     private IDockLink? link;
     private Task? loop;
+    private bool released = released;
 
     public event Action? Changed;
 
@@ -56,6 +58,22 @@ internal sealed class DockRunner(IDockFinder finder, IProcessScan processes, ILo
                 RequestKind.UploadDock => await UploadAsync(link, request.Data!, cancel).ConfigureAwait(false),
                 _ => await ReadAsync(link, cancel).ConfigureAwait(false) ? new PadReply(ResultKind.Ok) : PadReply.NoReply,
             };
+        }
+        finally
+        {
+            busy.Release();
+        }
+    }
+
+    // Leaves the dock to another program (closed until taken back) or takes it back; the next scan reopens it.
+    public async Task ReleaseAsync(bool release, CancellationToken cancel)
+    {
+        await busy.WaitAsync(cancel).ConfigureAwait(false);
+        try
+        {
+            released = release;
+            log.Write(release ? "dock left to another program" : "dock taken back");
+            await ScanAsync(cancel).ConfigureAwait(false);
         }
         finally
         {
@@ -101,14 +119,14 @@ internal sealed class DockRunner(IDockFinder finder, IProcessScan processes, ILo
 
     private async Task ScanAsync(CancellationToken cancel)
     {
-        bool spaceStation = processes.Scan()?.SpaceStation ?? false;
-        if (link is not null && (link.Closed || spaceStation))
+        bool spaceStation = !released && (processes.Scan()?.SpaceStation ?? false);
+        if (link is not null && (link.Closed || spaceStation || released))
         {
-            Close(spaceStation ? "dock left to Space Station" : "dock gone");
+            Close(link.Closed ? "dock gone" : spaceStation ? "dock left to Space Station" : null);
         }
-        if (spaceStation)
+        if (spaceStation || released)
         {
-            Set(finder.Present() ? new DockState(null, null, false, null, SpaceStation: true) : null);
+            Set(finder.Present() ? new DockState(null, null, false, null, SpaceStation: spaceStation, Released: released) : null);
             return;
         }
         if (link is not null)
@@ -122,6 +140,8 @@ internal sealed class DockRunner(IDockFinder finder, IProcessScan processes, ILo
         }
         link = opened;
         link.PadStateChanged += OnPadState;
+        // A fresh state: nothing left from the time Space Station or another program had the dock.
+        Set(new DockState(null, null, false, null));
         log.Write("dock present");
         await Task.Delay(SettleMs, cancel).ConfigureAwait(false);
         if (!await ReadAsync(link, cancel).ConfigureAwait(false))

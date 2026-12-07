@@ -35,6 +35,7 @@ alone: keys and mouse on the extra buttons, and a profile per game.
 | **Profile per game** | A listed game brings its profile to the front when its window does, and the previous one comes back after it |
 | **Controller test** | Every button, both sticks with their roundness, triggers, gyro and accelerometer, live at the pad's full report rate |
 | **Status that explains** | Battery, connection, firmware and what Steam is doing, with a plain-language note and a one-click fix when something needs you |
+| **Charging Dock 2 Pro** | Effects, your own picture or GIF and the options of Flydigi's dock over USB, or the dock left to another program such as SignalRGB |
 | **Firmware check** | Asks Flydigi's server whether the pad and the receiver have newer firmware, and opens Space Station to install it |
 | **Eight languages** | English, Polski, Deutsch, Français, Español, Português, Italiano, Русский; the system's language by default, switchable live |
 | **Updates** | Checks GitHub for a new release and installs it, checked against the release's SHA-256 |
@@ -201,6 +202,7 @@ renders every page off-screen in light and dark with a sample pad, for reviewing
 
 - **Flydigi** - the Vader 5 Pro and Space Station, whose behaviour Vader5 Hub follows
 - [HidHide](https://github.com/nefarius/HidHide) by Nefarius Software Solutions - hides the Xbox pad from Steam
+- [WPF UI](https://github.com/lepoco/wpfui) by lepo.co - the settings window's Fluent theme and controls
 - [tux-invader](https://github.com/TJLawInOrbit/tux-invader), [Vader5-Control](https://github.com/AltMugen/Vader5-Control)
   and [padctl](https://github.com/BANANASJIM/padctl) - public research into the pad's protocol; no code from them is used
 

@@ -685,10 +685,15 @@
     "BatteryAnimationDetail": "Das Dock zeigt den Akkustand des Pads als Animation, während es darauf lädt.",
     "SleepWhileCharging": "Ruhe beim Laden",
     "SleepWhileChargingDetail": "Auf dem Dock schläft das Pad und beide Lichter gehen aus; Abheben weckt es. Schaltet den Akkustand aus.",
-    "LightingSync": "Gleicher Effekt wie das Pad",
-    "LightingSyncDetail": "Das Dock folgt dem Lichteffekt des Pads. Aus: Das Dock behält den hier eingestellten Effekt.",
+    "LightingSync": "Pad leuchtet wie das Dock",
+    "LightingSyncDetail": "Ein Pad auf dem Dock übernimmt dessen Lichteffekt.",
     "LightsOffWithPc": "Licht aus mit dem PC",
     "LightsOffWithPcDetail": "Das Dock wird dunkel, wenn Windows herunterfährt oder in den Ruhezustand geht. Aus: Seine Lichter bleiben an.",
-    "FirmwareFormat": "Dock-Firmware {0}"
+    "FirmwareFormat": "Dock-Firmware {0}",
+    "PadSeated": "das Pad liegt auf dem Dock",
+    "PadAway": "das Pad liegt nicht auf dem Dock",
+    "Release": "Dock einem anderen Programm überlassen",
+    "ReleaseDetail": "Zum Beispiel SignalRGB. Der Hub schließt seine Verbindung zum Dock und sendet ihm nichts, damit sich die Programme nicht stören. Die Wahl bleibt nach einem Neustart erhalten.",
+    "Released": "Ein anderes Programm steuert jetzt das Dock. Schalte dies aus, um das Dock hier einzustellen."
   }
 }

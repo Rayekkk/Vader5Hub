@@ -16,7 +16,7 @@ internal static class Program
             return TrayRedirect.Run();
         }
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        Theme.Load(app, ThemeMode.System);
+        Theme.Load(app, null);
         if (args is ["--render-live", var liveFolder, ..])
         {
             // An optional language (de, fr, ...) renders the pages in it instead of the system's.

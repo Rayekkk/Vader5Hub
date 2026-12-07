@@ -6,11 +6,10 @@
     <AssemblyName>Vader5Hub</AssemblyName>
     <ApplicationIcon>../../assets/Vader5Hub.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en;pl</SatelliteResourceLanguages>
-    <!-- Application.ThemeMode (Fluent) is marked experimental in WPF for .NET 10. -->
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
     <ProjectReference Include="../Vader.Core/Vader.Core.csproj" />
     <ProjectReference Include="../Vader.Protocol/Vader.Protocol.csproj" />
     <ProjectReference Include="../Vader.Device/Vader.Device.csproj" />

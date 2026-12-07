@@ -26,6 +26,9 @@ public enum RequestKind
     ReadDock,
     SetDockOption,
     UploadDock,
+    // Value 1 leaves the dock to another program that drives its lights (e.g. SignalRGB): the service closes it and
+    // sends it nothing. 0 takes it back. Kept across restarts.
+    ReleaseDock,
 }
 
 // Every reply says how the request went. UnsupportedVersion and BadRequest are about the channel.
@@ -48,7 +51,7 @@ public enum ResultKind
     BackupFailed,
     // Windows refused the change (e.g. a service that would not stop).
     Failed,
-    // No charging dock is connected, or Space Station has it.
+    // No charging dock is connected, or Space Station or another program has it.
     NoDock,
 }
 

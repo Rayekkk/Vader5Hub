@@ -18,7 +18,7 @@ internal sealed class BridgeHost(FileLog log, string mode, SettingsStore setting
     {
         log.Write($"start ({mode}), pid {Environment.ProcessId}");
         // Its own process scan: the session's reuses buffers from the session loop only.
-        dock = new DockRunner(ports.Dock ?? new NoDock(), new ProcessScan(), log);
+        dock = new DockRunner(ports.Dock ?? new NoDock(), new ProcessScan(), log, settings.Load().DockReleased);
         runner = new SessionRunner(new SessionDriver(ports, log), PadRequestsFor(ports), settings, log, new SpaceStationSwitch(log), dock);
         runner.Start();
         dock.Start();

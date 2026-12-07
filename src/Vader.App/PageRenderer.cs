@@ -16,9 +16,12 @@ internal static class PageRenderer
     // toEnd scrolls the page to its end first: a window cannot be taller than the screen.
     internal static void Render(FrameworkElement content, string file, double height = Height, double width = Width, bool toEnd = false)
     {
+        // Off-screen there is no Mica, so the theme's plain window background stands in for it.
+        var root = new Border { Child = content };
+        root.SetResourceReference(Border.BackgroundProperty, "ApplicationBackgroundBrush");
         var window = new Window
         {
-            Content = content,
+            Content = root,
             Width = width,
             Height = height,
             Left = -30000,
@@ -37,8 +40,8 @@ internal static class PageRenderer
             }
             Settle(window);
         }
-        var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(content);
+        var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(root);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var stream = File.Create(file);

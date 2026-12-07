@@ -1,6 +1,7 @@
 <UserControl x:Class="Vader.App.Views.OverviewPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:v="clr-namespace:Vader.App.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -31,24 +32,16 @@
               Visibility="{Binding Status.Attention, Converter={StaticResource Shown}}">
         <v:RowPanel>
           <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
-          <Button DockPanel.Dock="Right" Content="{Binding Texts.DisableSpaceStation}" Command="{Binding DisableSpaceStationCommand}"
-                  Style="{StaticResource AccentButtonStyle}" Padding="14,6" Margin="12,0,0,0" VerticalAlignment="Center"
+          <ui:Button DockPanel.Dock="Right" Content="{Binding Texts.DisableSpaceStation}" Command="{Binding DisableSpaceStationCommand}"
+                  Appearance="Primary" Padding="14,6" Margin="12,0,0,0" VerticalAlignment="Center"
                   Visibility="{Binding CanDisableSpaceStation, Converter={StaticResource Shown}}" />
           <TextBlock Text="{Binding Status.Attention}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
         </v:RowPanel>
       </Border>
 
       <!-- A warning at 20 % or less, on battery (BatteryWarning). -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,12" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
-              Visibility="{Binding BatteryLow, Converter={StaticResource Shown}}">
-        <v:RowPanel>
-          <TextBlock DockPanel.Dock="Left" Text="&#xEBA1;" Style="{StaticResource Icon}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-          <TextBlock TextWrapping="Wrap" VerticalAlignment="Center">
-            <Run FontWeight="SemiBold" Text="{Binding BatteryLowLine, Mode=OneWay}" />
-            <Run Text="{Binding Texts.BatteryLowRest, Mode=OneWay}" />
-          </TextBlock>
-        </v:RowPanel>
-      </Border>
+      <ui:InfoBar Severity="Warning" IsOpen="{Binding BatteryLow}" IsClosable="False" Margin="0,0,0,12"
+                  Title="{Binding BatteryLowLine}" Message="{Binding Texts.BatteryLowRest}" />
 
       <Border Style="{StaticResource Card}" Padding="24,20">
         <Grid>
@@ -70,7 +63,7 @@
               </ItemsControl.ItemsPanel>
             </ItemsControl>
             <WrapPanel Margin="0,20,0,0">
-              <Button Content="{Binding Status.ActionText}" Command="{Binding ModeActionCommand}" Style="{StaticResource AccentButtonStyle}" Padding="14,6" Margin="0,0,8,8"
+              <ui:Button Content="{Binding Status.ActionText}" Command="{Binding ModeActionCommand}" Appearance="Primary" Padding="14,6" Margin="0,0,8,8"
                       Visibility="{Binding Status.ActionText, Converter={StaticResource Shown}}" />
               <Button Content="{Binding Texts.WhatIsThis}" Command="{Binding ToggleExplanationCommand}" Padding="14,6" Margin="0,0,0,8" />
             </WrapPanel>
@@ -115,15 +108,8 @@
         </Border>
       </UniformGrid>
 
-      <Border Style="{StaticResource Card}" Margin="0,12,0,0" Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}">
-        <v:RowPanel>
-          <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{DynamicResource SystemFillColorAttentionBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
-          <TextBlock TextWrapping="Wrap">
-            <Run FontWeight="SemiBold" Text="{Binding Texts.SteamInputStrong, Mode=OneWay}" />
-            <Run Text="{Binding Texts.SteamInputRest, Mode=OneWay}" />
-          </TextBlock>
-        </v:RowPanel>
-      </Border>
+      <ui:InfoBar Severity="Informational" IsOpen="True" IsClosable="False" Margin="0,12,0,0"
+                  Title="{Binding Texts.SteamInputStrong}" Message="{Binding Texts.SteamInputRest}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

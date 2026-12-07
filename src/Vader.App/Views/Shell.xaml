@@ -2,8 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:Vader.App.Views">
-  <!-- The window's content: rail on the left, the selected page on the right. DataContext: ShellViewModel. -->
-  <DockPanel Background="{DynamicResource ApplicationBackgroundBrush}">
+  <!-- The window's content: rail on the left, the selected page on the right. DataContext: ShellViewModel.
+       No background, so the window's Mica shows through. -->
+  <DockPanel>
     <v:Rail DockPanel.Dock="Left" />
     <Grid>
       <v:OverviewPage Visibility="{Binding Page, Converter={StaticResource ShownIf}, ConverterParameter=Overview}" />

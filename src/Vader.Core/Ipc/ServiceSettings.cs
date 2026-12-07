@@ -2,8 +2,9 @@ using System.Text.Json;
 
 namespace Vader.Core.Ipc;
 
-// What the service keeps across restarts (settings.json). Any file it cannot read gives the defaults.
-public sealed record ServiceSettings(SteamMode SteamMode = SteamMode.Auto)
+// What the service keeps across restarts (settings.json). Any file it cannot read gives the defaults. DockReleased:
+// the dock is left to another program (RequestKind.ReleaseDock).
+public sealed record ServiceSettings(SteamMode SteamMode = SteamMode.Auto, bool DockReleased = false)
 {
     public static ServiceSettings Parse(byte[] json)
     {

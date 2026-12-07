@@ -13,6 +13,8 @@ Bundled with the installer
 NuGet packages
 - Nefarius.Drivers.HidHide 3.5.1, MIT, with Nefarius.Utilities.DeviceManagement and NJsonSchema.Annotations, MIT.
 - CommunityToolkit.Mvvm 8.4.2, MIT.
+- WPF-UI 4.3.0 (Leszek Pomianowski and WPF UI Contributors), MIT. It carries Fluent System Icons, VirtualizingWrapPanel
+  and parts of dotnet/wpf and microsoft-ui-xaml, MIT, listed in WPF-UI-ThirdPartyNotices.txt.
 - System.ServiceProcess.ServiceController 10.0.0, MIT.
 - xunit and Microsoft.NET.Test.Sdk (tests only), Apache-2.0 and MIT.
 

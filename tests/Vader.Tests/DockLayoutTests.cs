@@ -55,6 +55,37 @@ public sealed class DockViewModelTests
     }
 
     [Fact]
+    public void The_release_switch_shows_the_service_state_and_sends_only_when_turned()
+    {
+        var connection = Connected(SleepOn);
+        var dock = new DockViewModel(connection, DockTexts.English, DockServices.None);
+
+        dock.OnState(new DockState(null, null, false, null, Released: true));
+        int shown = connection.Sent.Count;
+        string message = dock.Message;
+        dock.Released = false;
+
+        Assert.Equal(0, shown);
+        Assert.Equal(DockTexts.English.Released, message);
+        Assert.Equal("", dock.Message);
+        Assert.Equal((RequestKind.ReleaseDock, 0), (connection.Sent.Single().Kind, connection.Sent.Single().Value!.Value));
+    }
+
+    [Fact]
+    public void The_status_line_follows_the_pad_on_the_dock()
+    {
+        var connection = Connected(SleepOn);
+        var dock = new DockViewModel(connection, DockTexts.English, DockServices.None);
+
+        dock.OnState(connection.State.Status!.Dock);
+        string away = dock.FirmwareLine;
+        dock.OnState(connection.State.Status!.Dock! with { PadSeated = true, PadBattery = 6 });
+
+        Assert.EndsWith(DockTexts.English.PadAway, away);
+        Assert.EndsWith(DockTexts.English.PadSeated, dock.FirmwareLine);
+    }
+
+    [Fact]
     public async Task Apply_sends_the_effect_with_its_frames_and_brightness_kept_apart()
     {
         var connection = Connected(SleepOn);

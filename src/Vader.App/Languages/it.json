@@ -685,10 +685,15 @@
     "BatteryAnimationDetail": "Il dock mostra il livello della batteria del controller con un'animazione mentre si carica.",
     "SleepWhileCharging": "Riposo in carica",
     "SleepWhileChargingDetail": "Sul dock il controller dorme e le luci di entrambi si spengono; sollevarlo lo sveglia. Disattiva il livello batteria.",
-    "LightingSync": "Stesso effetto del controller",
-    "LightingSyncDetail": "Il dock segue l'effetto luci del controller. Disattivato: il dock mantiene l'effetto impostato qui.",
+    "LightingSync": "Il controller si illumina come il dock",
+    "LightingSyncDetail": "Un controller appoggiato sul dock ne adotta l'effetto luminoso.",
     "LightsOffWithPc": "Luci spente con il PC",
     "LightsOffWithPcDetail": "Il dock si spegne quando Windows si arresta o va in sospensione. Disattivato: le luci restano accese.",
-    "FirmwareFormat": "Firmware del dock {0}"
+    "FirmwareFormat": "Firmware del dock {0}",
+    "PadSeated": "il controller è sul dock",
+    "PadAway": "il controller non è sul dock",
+    "Release": "Lascia il dock a un altro programma",
+    "ReleaseDetail": "Per esempio SignalRGB. L'hub chiude la connessione con il dock e non gli invia nulla, così i programmi non si ostacolano. La scelta resta dopo un riavvio.",
+    "Released": "Ora il dock è controllato da un altro programma. Disattiva questa opzione per regolarlo qui."
   }
 }

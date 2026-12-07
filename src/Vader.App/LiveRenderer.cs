@@ -6,6 +6,7 @@ using Vader.App.ViewModels;
 using Vader.App.Views;
 using Vader.Core.Blocks;
 using Vader.Core.PcSide;
+using Wpf.Ui.Appearance;
 
 namespace Vader.App;
 
@@ -16,10 +17,10 @@ internal static class LiveRenderer
     {
         Directory.CreateDirectory(folder);
         UiTexts texts = UiTexts.For(null, culture);
-        foreach (var mode in new[] { ThemeMode.Light, ThemeMode.Dark })
+        foreach (var mode in new[] { ApplicationTheme.Light, ApplicationTheme.Dark })
         {
             Theme.Load(app, mode);
-            string suffix = mode == ThemeMode.Dark ? "dark" : "light";
+            string suffix = mode == ApplicationTheme.Dark ? "dark" : "light";
             foreach (var (name, state) in SampleConnection.All)
             {
                 var model = new ShellViewModel(new SampleConnection(state), texts, null);
@@ -96,6 +97,10 @@ internal static class LiveRenderer
                 LiveSamples.SampleAnimation(withDock.Dock, effect);
                 PageRenderer.Render(new Shell { DataContext = withDock }, Path.Combine(folder, $"page-{name}-{suffix}.png"), 1150);
             }
+            var released = new ShellViewModel(new SampleConnection(LiveSamples.WithDock(SampleConnection.All[1].State, released: true)), texts, null,
+                dock: LiveSamples.DockServices())
+            { Page = ShellPage.Dock };
+            PageRenderer.Render(new Shell { DataContext = released }, Path.Combine(folder, $"page-dock-released-{suffix}.png"));
             LiveSamples.RenderFirmware(texts, Path.Combine(folder, $"page-settings-firmware-{suffix}.png"));
             LiveSamples.RenderRoundness(texts, Path.Combine(folder, $"page-test-round-{suffix}.png"));
             LiveSamples.RenderMyEffects(texts, Path.Combine(folder, $"page-lights-mine-{suffix}.png"));

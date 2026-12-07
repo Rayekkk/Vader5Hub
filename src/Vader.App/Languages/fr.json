@@ -685,10 +685,15 @@
     "BatteryAnimationDetail": "La station montre le niveau de batterie de la manette par une animation pendant qu'elle charge.",
     "SleepWhileCharging": "Veille pendant la charge",
     "SleepWhileChargingDetail": "Sur la station la manette dort et les lumières des deux s'éteignent ; la soulever la réveille. Désactive le niveau de batterie.",
-    "LightingSync": "Même effet que la manette",
-    "LightingSyncDetail": "La station suit l'effet lumineux de la manette. Désactivé : la station garde l'effet réglé ici.",
+    "LightingSync": "La manette s'éclaire comme la station",
+    "LightingSyncDetail": "Une manette posée sur la station prend son effet lumineux.",
     "LightsOffWithPc": "Lumières éteintes avec le PC",
     "LightsOffWithPcDetail": "La station s'éteint quand Windows s'arrête ou se met en veille. Désactivé : ses lumières restent allumées.",
-    "FirmwareFormat": "Firmware de la station {0}"
+    "FirmwareFormat": "Firmware de la station {0}",
+    "PadSeated": "la manette est sur la station",
+    "PadAway": "la manette n’est pas sur la station",
+    "Release": "Laisser la station à un autre programme",
+    "ReleaseDetail": "Par exemple SignalRGB. Le hub ferme sa connexion à la station et ne lui envoie rien, pour que les programmes ne se gênent pas. Le choix est conservé après un redémarrage.",
+    "Released": "Un autre programme contrôle maintenant la station. Désactivez ceci pour la régler ici."
   }
 }

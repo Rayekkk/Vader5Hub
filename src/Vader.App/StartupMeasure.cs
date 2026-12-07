@@ -48,7 +48,7 @@ internal static class StartupMeasure
     // Each page opened twice, in milliseconds until it is laid out and drawn (first and next visit).
     private static async Task PagesThenStopAsync(Application app, string report)
     {
-        if (app.Windows.OfType<Window>().FirstOrDefault()?.Content is FrameworkElement { DataContext: ShellViewModel shell })
+        if (app.Windows.OfType<MainWindow>().FirstOrDefault()?.Model is { } shell)
         {
             var times = new List<string>();
             foreach (ShellPage page in Enum.GetValues<ShellPage>().Where(p => p != ShellPage.Overview))

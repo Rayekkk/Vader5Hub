@@ -93,11 +93,12 @@ internal static class LiveSamples
         }
     }
 
-    // A dock that answered, as the Dock page's renders show it.
-    internal static ServiceState WithDock(ServiceState state)
+    // A dock that answered, as the Dock page's renders show it, or one left to another program.
+    internal static ServiceState WithDock(ServiceState state, bool released = false)
     {
-        var info = new Protocol.Dock.DockInfo(0, "1.0.2.3", false, false, true, true);
-        return state with { Status = state.Status! with { Dock = new DockState(info, null, true, 80) } };
+        var info = new Protocol.Dock.DockInfo(0, "0.0.3.9", false, true, true, true);
+        DockState dock = released ? new DockState(null, null, false, null, Released: true) : new DockState(info, null, true, 80);
+        return state with { Status = state.Status! with { Dock = dock } };
     }
 
     internal static DockServices DockServices() => new(new NoColorPicker(), () => null, _ => null, null);

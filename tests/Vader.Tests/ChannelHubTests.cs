@@ -233,7 +233,7 @@ public class ChannelHubTests
         {
             Client.Dispose();
             await serving.WaitAsync(Timeout);
-            await Task.WhenAny(reading, Task.Delay(Timeout));
+            await reading.WaitAsync(Timeout).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 
