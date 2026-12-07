@@ -55,6 +55,11 @@ alone: keys and mouse on the extra buttons, and a profile per game.
     <td width="33%"><a href=".github/assets/test-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/test-dark.png"><img src=".github/assets/test-light.png" alt="Controller test: buttons, sticks, triggers and motion live"></picture></a><br><sub><b>Controller test</b>: live input and stick roundness</sub></td>
     <td width="33%"><a href=".github/assets/profiles-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/profiles-dark.png"><img src=".github/assets/profiles-light.png" alt="Profiles and backups: the pad's four profiles and profiles per game"></picture></a><br><sub><b>Profiles</b>: backups, files, games</sub></td>
   </tr>
+  <tr>
+    <td width="33%"><a href=".github/assets/dock-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/dock-dark.png"><img src=".github/assets/dock-light.png" alt="Dock: the Charging Dock 2 Pro's effect, colours and options"></picture></a><br><sub><b>Dock</b>: effects, your own GIF, options</sub></td>
+    <td width="33%"><a href=".github/assets/gyro-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/gyro-dark.png"><img src=".github/assets/gyro-light.png" alt="Gyro: what it drives, how it switches on and its sensitivity"></picture></a><br><sub><b>Gyro</b>: stick or mouse, activation, sensitivity</sub></td>
+    <td width="33%"><a href=".github/assets/settings-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/settings-dark.png"><img src=".github/assets/settings-light.png" alt="Settings: the pad's stick precision, sleep and buttons, then firmware"></picture></a><br><sub><b>Settings</b>: sticks, sleep, firmware</sub></td>
+  </tr>
 </table>
 
 ## Requirements
@@ -65,9 +70,11 @@ alone: keys and mouse on the extra buttons, and a profile per game.
 | Controller | Flydigi Vader 5 Pro on its 2.4 GHz receiver or a USB cable. Bluetooth is untested |
 | Pad firmware | 7.1.4.1 or newer on the 7.1 line for editing and Steam mode. The 5.0 line (7.2.x) is shown with its status and firmware only; editing it comes in a later version |
 | Steam (optional) | For Steam mode: Steam with Steam Input enabled for the controller |
+| Dock (optional) | Flydigi Charging Dock 2 Pro connected to the PC by USB, for its lights and options |
 | Installed by Setup | The [HidHide](https://github.com/nefarius/HidHide) driver and the .NET 10 Desktop Runtime, each only when missing |
 
-Tested with a Vader 5 Pro on firmware 7.1.5.4 and receiver 0.4.6.7, on Windows 11.
+Tested with a Vader 5 Pro on firmware 7.1.5.4 and receiver 0.4.6.7, and a Charging Dock 2 Pro on firmware 0.0.3.9,
+on Windows 11.
 
 ## Installation
 
@@ -118,6 +125,8 @@ lights and vibration; **Play outside Steam** on **Overview** hands the pad back.
 | "The Xbox pad could not be hidden" or "The HidHide driver is missing" | Run Setup again; it repairs HidHide |
 | "More than one Vader 5 Pro is connected" | Keep one pad connected |
 | Keys and mouse from the pad do nothing in one game | Windows does not pass input to programs running as administrator; run the game normally |
+| SignalRGB or another lighting program fights over the dock | Switch on **Dock → Leave the dock to another program**. Vader5 Hub then keeps its connection to the dock closed until you switch it off |
+| The pad glows but neither Vader5 Hub nor Steam sees it, with the receiver in the dock's USB port | Windows could not start the receiver behind the dock's built-in USB hub (Device Manager shows code 10). Plug the receiver into a USB port on the PC |
 | The pad still acts as an Xbox pad in a game outside Steam | That is expected: games outside Steam only know the Xbox pad. Steam mode matters for Steam only |
 
 **Reporting a problem:** **Settings → Diagnostics file → Save file…** writes one .zip with the logs, the pad's status
@@ -131,8 +140,8 @@ pad's firmware and what you did. [CHANGELOG.md](CHANGELOG.md) lists the changes 
 
 Vader5 Hub is three programs that act as one:
 
-- **Vader5HubService** runs as LocalSystem and is the only process that talks to the pad. It opens the pad's
-  command channel, switches Steam mode, keeps the Xbox pad hidden from Steam through HidHide, and writes profile
+- **Vader5HubService** runs as LocalSystem and is the only process that talks to the pad and the dock. It opens the
+  pad's command channel, switches Steam mode, keeps the Xbox pad hidden from Steam through HidHide, and writes profile
   changes as small transactions: a backup of the block before the first change, then only the bytes that changed.
 - **Vader5HubAgent** is the tray icon. It starts the service when you sign in, sends keys and mouse input for the
   extra buttons and switches profiles per game. **Exit** in its menu ends all three.
@@ -154,11 +163,23 @@ the service watches for Steam and switches the pad over when Steam starts and ba
 </details>
 
 <details>
+<summary><b>The Charging Dock 2 Pro</b></summary>
+
+The dock has its own USB connection and keeps one lighting effect and its options in its own memory, apart from the
+pad's profiles. Every effect is drawn on the PC frame by frame, as Space Station does, and sent to the dock in small
+acknowledged packs; the preview on the **Dock** page plays the same frames. Flydigi's own animation comes from Space
+Station's files when it is installed. While Space Station runs, or while the dock is left to another program, the
+service does not open the dock at all, so the two never talk to it at the same time.
+
+</details>
+
+<details>
 <summary><b>Where your data lives</b></summary>
 
 | Folder | Contents |
 |---|---|
 | The pad | Its four profiles, lights and macros; Vader5 Hub reads and writes them in place |
+| The dock | Its lighting effect and options |
 | `%ProgramData%\Vader5 Hub` | The service's settings and log, and a backup of each profile block before it is first changed |
 | `%LOCALAPPDATA%\Vader5 Hub` | Your PC-side settings (keys, mouse, games), saved light effects, the language and the window's log |
 
