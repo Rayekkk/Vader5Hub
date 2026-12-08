@@ -19,7 +19,7 @@
 AppId={{C006514F-3A28-4E4E-8DB9-07C8E096348D}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=Rayekkk
+AppPublisher=Rayek
 AppPublisherURL=https://github.com/Rayekkk/Vader5Hub
 AppSupportURL=https://github.com/Rayekkk/Vader5Hub/issues
 AppUpdatesURL=https://github.com/Rayekkk/Vader5Hub/releases
@@ -48,7 +48,7 @@ ShowLanguageDialog=no
 LanguageDetectionMethod=uilanguage
 UsePreviousLanguage=no
 VersionInfoVersion={#AppVersion}.0
-VersionInfoCompany=Rayekkk
+VersionInfoCompany=Rayek
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} Setup
 
