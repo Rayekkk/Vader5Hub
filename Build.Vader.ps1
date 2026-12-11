@@ -1,6 +1,6 @@
 # Builds the installer: artifacts\vader\installer\Vader5Hub-<version>-Setup-x64.exe.
 # Nothing is installed or started. Needs Inno Setup 6, the .NET 10 SDK with the C++ build tools (NativeAOT) and the
-# .NET 10 Windows Desktop Runtime x64 installer in vendor\dotnet (see README.md, Development).
+# .NET 10 Windows Desktop Runtime x64 installer in vendor\dotnet (see docs/GUIDE.md, Development).
 param([string]$DesktopRuntime)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
