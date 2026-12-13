@@ -11,7 +11,7 @@
 
 **Windows app for the Flydigi Vader 5 Pro controller.** Set up its buttons, sticks, gyro, lights and macros, stored in the pad itself. Steam Input gets the pad while Steam runs, and every other game sees an Xbox pad, without switching anything by hand.
 
-[Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Quick start](#quick-start) · [Common problems](#common-problems) · **[Full guide](docs/GUIDE.md)**
+[Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Quick start](#quick-start) · [Common problems](#common-problems) · [Documentation](#documentation)
 
 </div>
 
@@ -38,13 +38,25 @@
 
 ## Features
 
-- **[Steam mode](docs/GUIDE.md#overview-and-steam-mode):** Steam Input gets the gyro, paddles and extra buttons while Steam runs, and never sees two pads.
-- **[Live editing](docs/GUIDE.md#sticks-and-triggers):** changes reach the pad at once and stay in it, also on other PCs and consoles.
-- **[Lighting](docs/GUIDE.md#lighting) and [macros](docs/GUIDE.md#macros):** Flydigi's effects or your own, and macros that play from the pad itself.
-- **[Keys and mouse](docs/GUIDE.md#buttons):** on the back paddles and extra buttons. The gyro or a stick can move the pointer.
-- **[Profile per game](docs/GUIDE.md#profiles-and-backups):** a listed game switches to its own profile and back.
-- **[Charging Dock 2 Pro](docs/GUIDE.md#dock):** effects, your own picture or GIF, and the dock's options.
-- **Eight languages:** English, Polski, Deutsch, Français, Español, Português, Italiano and Русский.
+| Feature | What you can do |
+|---|---|
+| **[Steam mode](docs/GUIDE.md#overview-and-steam-mode)** | Steam Input gets the gyro, paddles and extra buttons while Steam runs, and never sees two pads. **Auto**, **Always** or **Never** |
+| **[Buttons](docs/GUIDE.md#buttons)** | Give each paddle and extra button another pad button, turbo, or a keyboard key or mouse button |
+| **[Sticks and triggers](docs/GUIDE.md#sticks-and-triggers)** | Set each stick's curve, range shape and dead zone, and each trigger's travel. Changes reach the pad at once and stay in it, also on other PCs and consoles |
+| **[Gyro](docs/GUIDE.md#gyro)** | Let the gyro drive a stick or the mouse, choose the button that switches it on, and its sensitivity |
+| **[Lighting](docs/GUIDE.md#lighting)** | Pick one of Flydigi's effects, or paint your own and save it on the PC |
+| **[Macros](docs/GUIDE.md#macros)** | Record a macro on the pad or build it step by step, with timing to the millisecond. It plays from the pad itself |
+| **[Profiles and backups](docs/GUIDE.md#profiles-and-backups)** | Switch, rename, back up and reset the pad's four profiles, and give a listed game its own profile |
+| **[Controller test](docs/GUIDE.md#controller-test)** | See every button, both sticks with their roundness, the triggers and the motion sensors live |
+| **[Charging Dock 2 Pro](docs/GUIDE.md#dock)** | Set the dock's effect, your own picture or GIF and its options, or leave the dock to another program |
+| **[Settings](docs/GUIDE.md#settings)** | Set what the pad keeps outside its profiles, check the firmware, update the app and pick one of eight languages |
+
+Profiles, lights and macros are stored in the pad, so they keep working without the app. Keys, mouse and profiles
+per game come from the app on the PC and work while it runs.
+
+**Safety:** before the first change to a profile, the app backs up that block of the pad's memory. It never sends the
+pad a firmware or factory command. Uninstalling stops the service and lifts the Xbox pad's hiding; HidHide stays for
+other programs.
 
 ## Requirements
 
@@ -88,6 +100,14 @@ Setup is not code-signed, so Windows SmartScreen may warn on the first run: choo
 | SignalRGB or another program fights over the dock | Turn on **Dock → Leave the dock to another program** |
 
 More answers are in the [full guide](docs/GUIDE.md#troubleshooting). Still stuck? Save **Settings → Diagnostics file** and attach it to a [new issue](https://github.com/Rayekkk/Vader5Hub/issues), with the app version and the pad's firmware.
+
+## Documentation
+
+- [Guide](docs/GUIDE.md): every page and option, from [Overview and Steam mode](docs/GUIDE.md#overview-and-steam-mode) to [Settings](docs/GUIDE.md#settings)
+- [Requirements in detail](docs/GUIDE.md#requirements-in-detail) and [what was tested](docs/GUIDE.md#what-was-tested): firmware lines, Steam, the dock
+- [Troubleshooting](docs/GUIDE.md#troubleshooting): every message and what to do, and how to report a problem
+- [How it works](docs/GUIDE.md#how-it-works): the service, tray icon and window, Steam mode with HidHide, and [where your data lives](docs/GUIDE.md#where-your-data-lives)
+- [Building from source](docs/GUIDE.md#development), [changelog](CHANGELOG.md)
 
 ## AI disclosure
 
